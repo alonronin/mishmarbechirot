@@ -7,6 +7,18 @@ import sharp from 'sharp'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
+import { RegionalCommittees } from './collections/RegionalCommittees'
+import { Cities } from './collections/Cities'
+import { PollingStations } from './collections/PollingStations'
+import { Parties } from './collections/Parties'
+import { Registrants } from './collections/Registrants'
+import { Assignments } from './collections/Assignments'
+import { Reports } from './collections/Reports'
+import { HQMessages } from './collections/HQMessages'
+import { Protocols } from './collections/Protocols'
+import { TelemarketingCards } from './collections/TelemarketingCards'
+import { SMSLog } from './collections/SMSLog'
+import { ElectionSettings } from './globals/ElectionSettings'
 import { payloadEventsPlugin } from '@/plugins/payload-events'
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 
@@ -20,7 +32,32 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media],
+  localization: {
+    locales: [
+      { label: 'Hebrew', code: 'he' },
+      { label: 'Arabic', code: 'ar' },
+      { label: 'Russian', code: 'ru' },
+      { label: 'English', code: 'en' },
+    ],
+    defaultLocale: 'he',
+    fallback: true,
+  },
+  collections: [
+    Users,
+    Media,
+    RegionalCommittees,
+    Cities,
+    PollingStations,
+    Parties,
+    Registrants,
+    Assignments,
+    Reports,
+    HQMessages,
+    Protocols,
+    TelemarketingCards,
+    SMSLog,
+  ],
+  globals: [ElectionSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

@@ -1,20 +1,45 @@
 import { NextResponse, NextRequest } from 'next/server'
 
-const PROTECTED_PATHS = ['/dashboard']
+const STAFF_PATHS = [
+  '/dashboard',
+  '/hq',
+  '/regional',
+  '/protocols',
+  '/protocols-management',
+  '/telemarketing',
+  '/management',
+]
+const OBSERVER_PATH_PATTERNS = [/^\/m\/[^/]+\/dashboard/, /^\/m\/[^/]+\/assignment/]
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  const isProtected = PROTECTED_PATHS.some((path) => pathname.startsWith(path))
-  if (!isProtected) {
+  // Check staff-protected paths
+  const isStaffProtected = STAFF_PATHS.some((path) => pathname.startsWith(path))
+  if (isStaffProtected) {
+    const token = request.cookies.get('payload-token')?.value
+    if (!token) {
+      const loginUrl = new URL('/login', request.url)
+      loginUrl.searchParams.set('redirectTo', pathname)
+      return NextResponse.redirect(loginUrl)
+    }
     return NextResponse.next()
   }
 
-  const token = request.cookies.get('payload-token')?.value
-  if (!token) {
-    const loginUrl = new URL('/login', request.url)
-    loginUrl.searchParams.set('redirectTo', pathname)
-    return NextResponse.redirect(loginUrl)
+  // Check observer-protected paths
+  const isObserverProtected = OBSERVER_PATH_PATTERNS.some((pattern) => pattern.test(pathname))
+  if (isObserverProtected) {
+    const token = request.cookies.get('registrant-token')?.value
+    if (!token) {
+      // Extract the personal token from the URL to redirect back to verification
+      const match = pathname.match(/^\/m\/([^/]+)/)
+      const personalToken = match?.[1]
+      if (personalToken) {
+        return NextResponse.redirect(new URL(`/m/${personalToken}`, request.url))
+      }
+      return NextResponse.redirect(new URL('/', request.url))
+    }
+    return NextResponse.next()
   }
 
   return NextResponse.next()

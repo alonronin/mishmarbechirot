@@ -69,6 +69,18 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
+    'regional-committees': RegionalCommittee;
+    cities: City;
+    'polling-stations': PollingStation;
+    parties: Party;
+    registrants: Registrant;
+    assignments: Assignment;
+    reports: Report;
+    'hq-messages': HqMessage;
+    protocols: Protocol;
+    'telemarketing-cards': TelemarketingCard;
+    'sms-log': SmsLog;
+    'payload-events': PayloadEvent;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -78,6 +90,18 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    'regional-committees': RegionalCommitteesSelect<false> | RegionalCommitteesSelect<true>;
+    cities: CitiesSelect<false> | CitiesSelect<true>;
+    'polling-stations': PollingStationsSelect<false> | PollingStationsSelect<true>;
+    parties: PartiesSelect<false> | PartiesSelect<true>;
+    registrants: RegistrantsSelect<false> | RegistrantsSelect<true>;
+    assignments: AssignmentsSelect<false> | AssignmentsSelect<true>;
+    reports: ReportsSelect<false> | ReportsSelect<true>;
+    'hq-messages': HqMessagesSelect<false> | HqMessagesSelect<true>;
+    protocols: ProtocolsSelect<false> | ProtocolsSelect<true>;
+    'telemarketing-cards': TelemarketingCardsSelect<false> | TelemarketingCardsSelect<true>;
+    'sms-log': SmsLogSelect<false> | SmsLogSelect<true>;
+    'payload-events': PayloadEventsSelect<false> | PayloadEventsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -86,10 +110,19 @@ export interface Config {
   db: {
     defaultIDType: string;
   };
-  fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
-  locale: null;
+  fallbackLocale:
+    | ('false' | 'none' | 'null')
+    | false
+    | null
+    | ('he' | 'ar' | 'ru' | 'en')
+    | ('he' | 'ar' | 'ru' | 'en')[];
+  globals: {
+    'election-settings': ElectionSetting;
+  };
+  globalsSelect: {
+    'election-settings': ElectionSettingsSelect<false> | ElectionSettingsSelect<true>;
+  };
+  locale: 'he' | 'ar' | 'ru' | 'en';
   user: User;
   jobs: {
     tasks: unknown;
@@ -120,6 +153,12 @@ export interface UserAuthOperations {
  */
 export interface User {
   id: string;
+  role: 'admin' | 'hq_operator' | 'regional_observer' | 'protocol_reviewer' | 'telemarketer';
+  firstName?: string | null;
+  lastName?: string | null;
+  phone?: string | null;
+  assignedRegionalCommittee?: (string | null) | RegionalCommittee;
+  assignedCities?: (string | City)[] | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -141,6 +180,33 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "regional-committees".
+ */
+export interface RegionalCommittee {
+  id: string;
+  name: string;
+  code: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cities".
+ */
+export interface City {
+  id: string;
+  name: string;
+  code: string;
+  lat?: number | null;
+  lng?: number | null;
+  regionalCommittee: string | RegionalCommittee;
+  importance?: ('critical' | 'high' | 'medium' | 'low') | null;
+  isBlocked?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
@@ -157,6 +223,252 @@ export interface Media {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "polling-stations".
+ */
+export interface PollingStation {
+  id: string;
+  stationNumber: string;
+  city: string | City;
+  address?: string | null;
+  locationName?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  voterCount?: number | null;
+  committeeMembers?:
+    | {
+        name: string;
+        role?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  partyLists?:
+    | {
+        party: string | Party;
+        letter?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  isTarget?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "parties".
+ */
+export interface Party {
+  id: string;
+  name: string;
+  letter: string;
+  isCooperating?: boolean | null;
+  logo?: (string | null) | Media;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "registrants".
+ */
+export interface Registrant {
+  id: string;
+  idNumber: string;
+  firstName: string;
+  lastName: string;
+  birthYear: number;
+  phone: string;
+  email?: string | null;
+  residenceCity?: (string | null) | City;
+  personalToken: string;
+  status: 'pending_sms' | 'verified' | 'approved' | 'frozen' | 'cannot' | 'review';
+  smsVerified?: boolean | null;
+  idVerified?: boolean | null;
+  locale?: ('he' | 'ar' | 'ru' | 'en') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "assignments".
+ */
+export interface Assignment {
+  id: string;
+  registrant: string | Registrant;
+  pollingStation: string | PollingStation;
+  city: string | City;
+  shift: 'morning' | 'evening' | 'counting' | 'double';
+  party: string | Party;
+  status: 'active' | 'cancelled' | 'completed';
+  arrivedAt?: string | null;
+  shiftEndedAt?: string | null;
+  ageConfirmed?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reports".
+ */
+export interface Report {
+  id: string;
+  assignment?: (string | null) | Assignment;
+  registrant: string | Registrant;
+  pollingStation: string | PollingStation;
+  type:
+    | 'arrival'
+    | 'committee_check'
+    | 'inspection'
+    | 'report_to_hq'
+    | 'ballot_open'
+    | 'ballot_close'
+    | 'result_photo'
+    | 'results_entry'
+    | 'shift_end';
+  status: 'new' | 'in_progress' | 'handled';
+  urgency?: ('blue' | 'yellow' | 'red') | null;
+  category?: string | null;
+  title?: string | null;
+  description?: string | null;
+  inspectionData?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  resultsData?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  tags?: ('urgent' | 'violence' | 'irregularity' | 'technical' | 'legal')[] | null;
+  photos?:
+    | {
+        photo: string | Media;
+        id?: string | null;
+      }[]
+    | null;
+  forwardedToRegional?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hq-messages".
+ */
+export interface HqMessage {
+  id: string;
+  assignment?: (string | null) | Assignment;
+  registrant: string | Registrant;
+  direction: 'to_observer' | 'from_observer';
+  content: string;
+  questionType?: string | null;
+  choices?:
+    | {
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  answer?: string | null;
+  isRead?: boolean | null;
+  sentBy?: (string | null) | User;
+  smsSent?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "protocols".
+ */
+export interface Protocol {
+  id: string;
+  pollingStation: string | PollingStation;
+  city: string | City;
+  scannedImages?:
+    | {
+        image: string | Media;
+        id?: string | null;
+      }[]
+    | null;
+  status: 'pending' | 'in_review' | 'reviewed' | 'has_discrepancy';
+  assignedReviewer?: (string | null) | User;
+  voteData?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  notes?: string | null;
+  scanIssue?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "telemarketing-cards".
+ */
+export interface TelemarketingCard {
+  id: string;
+  registrant: string | Registrant;
+  status: 'new' | 'contacted' | 'callback' | 'completed' | 'unreachable';
+  lockedBy?: (string | null) | User;
+  lockedAt?: string | null;
+  callHistory?:
+    | {
+        calledAt: string;
+        duration?: number | null;
+        outcome?: string | null;
+        notes?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sms-log".
+ */
+export interface SmsLog {
+  id: string;
+  phone: string;
+  registrant?: (string | null) | Registrant;
+  type: 'verification' | 'assignment' | 'hq_reply' | 'general';
+  content: string;
+  status: 'pending' | 'sent' | 'failed';
+  providerMessageId?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-events".
+ */
+export interface PayloadEvent {
+  id: string;
+  name: string;
+  payload:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -189,6 +501,54 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: string | Media;
+      } | null)
+    | ({
+        relationTo: 'regional-committees';
+        value: string | RegionalCommittee;
+      } | null)
+    | ({
+        relationTo: 'cities';
+        value: string | City;
+      } | null)
+    | ({
+        relationTo: 'polling-stations';
+        value: string | PollingStation;
+      } | null)
+    | ({
+        relationTo: 'parties';
+        value: string | Party;
+      } | null)
+    | ({
+        relationTo: 'registrants';
+        value: string | Registrant;
+      } | null)
+    | ({
+        relationTo: 'assignments';
+        value: string | Assignment;
+      } | null)
+    | ({
+        relationTo: 'reports';
+        value: string | Report;
+      } | null)
+    | ({
+        relationTo: 'hq-messages';
+        value: string | HqMessage;
+      } | null)
+    | ({
+        relationTo: 'protocols';
+        value: string | Protocol;
+      } | null)
+    | ({
+        relationTo: 'telemarketing-cards';
+        value: string | TelemarketingCard;
+      } | null)
+    | ({
+        relationTo: 'sms-log';
+        value: string | SmsLog;
+      } | null)
+    | ({
+        relationTo: 'payload-events';
+        value: string | PayloadEvent;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -237,6 +597,12 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  role?: T;
+  firstName?: T;
+  lastName?: T;
+  phone?: T;
+  assignedRegionalCommittee?: T;
+  assignedCities?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -271,6 +637,226 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "regional-committees_select".
+ */
+export interface RegionalCommitteesSelect<T extends boolean = true> {
+  name?: T;
+  code?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cities_select".
+ */
+export interface CitiesSelect<T extends boolean = true> {
+  name?: T;
+  code?: T;
+  lat?: T;
+  lng?: T;
+  regionalCommittee?: T;
+  importance?: T;
+  isBlocked?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "polling-stations_select".
+ */
+export interface PollingStationsSelect<T extends boolean = true> {
+  stationNumber?: T;
+  city?: T;
+  address?: T;
+  locationName?: T;
+  lat?: T;
+  lng?: T;
+  voterCount?: T;
+  committeeMembers?:
+    | T
+    | {
+        name?: T;
+        role?: T;
+        id?: T;
+      };
+  partyLists?:
+    | T
+    | {
+        party?: T;
+        letter?: T;
+        id?: T;
+      };
+  isTarget?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "parties_select".
+ */
+export interface PartiesSelect<T extends boolean = true> {
+  name?: T;
+  letter?: T;
+  isCooperating?: T;
+  logo?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "registrants_select".
+ */
+export interface RegistrantsSelect<T extends boolean = true> {
+  idNumber?: T;
+  firstName?: T;
+  lastName?: T;
+  birthYear?: T;
+  phone?: T;
+  email?: T;
+  residenceCity?: T;
+  personalToken?: T;
+  status?: T;
+  smsVerified?: T;
+  idVerified?: T;
+  locale?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "assignments_select".
+ */
+export interface AssignmentsSelect<T extends boolean = true> {
+  registrant?: T;
+  pollingStation?: T;
+  city?: T;
+  shift?: T;
+  party?: T;
+  status?: T;
+  arrivedAt?: T;
+  shiftEndedAt?: T;
+  ageConfirmed?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reports_select".
+ */
+export interface ReportsSelect<T extends boolean = true> {
+  assignment?: T;
+  registrant?: T;
+  pollingStation?: T;
+  type?: T;
+  status?: T;
+  urgency?: T;
+  category?: T;
+  title?: T;
+  description?: T;
+  inspectionData?: T;
+  resultsData?: T;
+  tags?: T;
+  photos?:
+    | T
+    | {
+        photo?: T;
+        id?: T;
+      };
+  forwardedToRegional?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hq-messages_select".
+ */
+export interface HqMessagesSelect<T extends boolean = true> {
+  assignment?: T;
+  registrant?: T;
+  direction?: T;
+  content?: T;
+  questionType?: T;
+  choices?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
+  answer?: T;
+  isRead?: T;
+  sentBy?: T;
+  smsSent?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "protocols_select".
+ */
+export interface ProtocolsSelect<T extends boolean = true> {
+  pollingStation?: T;
+  city?: T;
+  scannedImages?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  status?: T;
+  assignedReviewer?: T;
+  voteData?: T;
+  notes?: T;
+  scanIssue?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "telemarketing-cards_select".
+ */
+export interface TelemarketingCardsSelect<T extends boolean = true> {
+  registrant?: T;
+  status?: T;
+  lockedBy?: T;
+  lockedAt?: T;
+  callHistory?:
+    | T
+    | {
+        calledAt?: T;
+        duration?: T;
+        outcome?: T;
+        notes?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sms-log_select".
+ */
+export interface SmsLogSelect<T extends boolean = true> {
+  phone?: T;
+  registrant?: T;
+  type?: T;
+  content?: T;
+  status?: T;
+  providerMessageId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-events_select".
+ */
+export interface PayloadEventsSelect<T extends boolean = true> {
+  name?: T;
+  payload?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -311,6 +897,102 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "election-settings".
+ */
+export interface ElectionSetting {
+  id: string;
+  electionDate?: string | null;
+  assignmentOpen?: boolean | null;
+  countingShiftEnabled?: boolean | null;
+  shiftTimes?: {
+    morningStart?: string | null;
+    morningEnd?: string | null;
+    eveningStart?: string | null;
+    eveningEnd?: string | null;
+    countingStart?: string | null;
+  };
+  assignmentLevels?:
+    | {
+        importance: 'critical' | 'high' | 'medium' | 'low';
+        maxObservers: number;
+        id?: string | null;
+      }[]
+    | null;
+  trainingVideos?:
+    | {
+        title: string;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  faqItems?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  socialLinks?: {
+    facebook?: string | null;
+    twitter?: string | null;
+    telegram?: string | null;
+    whatsapp?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "election-settings_select".
+ */
+export interface ElectionSettingsSelect<T extends boolean = true> {
+  electionDate?: T;
+  assignmentOpen?: T;
+  countingShiftEnabled?: T;
+  shiftTimes?:
+    | T
+    | {
+        morningStart?: T;
+        morningEnd?: T;
+        eveningStart?: T;
+        eveningEnd?: T;
+        countingStart?: T;
+      };
+  assignmentLevels?:
+    | T
+    | {
+        importance?: T;
+        maxObservers?: T;
+        id?: T;
+      };
+  trainingVideos?:
+    | T
+    | {
+        title?: T;
+        url?: T;
+        id?: T;
+      };
+  faqItems?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  socialLinks?:
+    | T
+    | {
+        facebook?: T;
+        twitter?: T;
+        telegram?: T;
+        whatsapp?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
