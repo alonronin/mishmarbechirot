@@ -75,6 +75,25 @@ export async function sendAssignmentSMS(phone: string, message: string, registra
   }
 }
 
+export async function sendTelemarketingSMS(phone: string, message: string, registrantId?: string) {
+  const provider = getProvider()
+  try {
+    const { messageId } = await provider.send(phone, message)
+    await logSMS({
+      phone,
+      registrantId,
+      type: 'general',
+      content: message,
+      status: 'sent',
+      providerMessageId: messageId,
+    })
+    return { success: true, messageId }
+  } catch {
+    await logSMS({ phone, registrantId, type: 'general', content: message, status: 'failed' })
+    return { success: false }
+  }
+}
+
 export async function sendHQReplySMS(phone: string, message: string, registrantId?: string) {
   const provider = getProvider()
   try {
