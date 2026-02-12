@@ -3,7 +3,9 @@ import config from '@/payload.config'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { ExternalLink } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Table,
@@ -50,6 +52,12 @@ export default async function RegistrantDetailPage(props: { params: Promise<{ id
           {registrant.firstName} {registrant.lastName}
         </h1>
         <Badge variant="outline">{registrant.idNumber}</Badge>
+        <Button variant="outline" size="sm" asChild>
+          <Link href={`/m/${registrant.personalToken}`} target="_blank">
+            <ExternalLink className="size-4" />
+            ממשק משקיף
+          </Link>
+        </Button>
       </div>
 
       <RegistrantDetailForm registrant={registrant} />
