@@ -154,8 +154,8 @@ export interface UserAuthOperations {
 export interface User {
   id: string;
   role: 'admin' | 'hq_operator' | 'regional_observer' | 'protocol_reviewer' | 'telemarketer';
-  firstName?: string | null;
-  lastName?: string | null;
+  firstName: string;
+  lastName: string;
   phone?: string | null;
   assignedRegionalCommittee?: (string | null) | RegionalCommittee;
   assignedCities?: (string | City)[] | null;
