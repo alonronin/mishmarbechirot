@@ -1,10 +1,13 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { notFound, redirect } from 'next/navigation'
+import type { Metadata } from 'next'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { ProfileForm } from './profile-form'
+
+export const metadata: Metadata = { title: 'ממתין לשיבוץ' }
 
 export default async function WaitingPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params

@@ -15,12 +15,33 @@ export async function createRegistrant(
   _prevState: RegisterState,
   formData: FormData,
 ): Promise<RegisterState> {
-  const firstName = formData.get('firstName') as string
-  const lastName = formData.get('lastName') as string
-  const birthYear = Number(formData.get('birthYear'))
-  const phone = formData.get('phone') as string
-  const email = (formData.get('email') as string) || undefined
-  const residenceCity = (formData.get('residenceCity') as string) || undefined
+  const firstNameRaw = formData.get('firstName')
+  const lastNameRaw = formData.get('lastName')
+  const birthYearRaw = formData.get('birthYear')
+  const phoneRaw = formData.get('phone')
+  const emailRaw = formData.get('email')
+  const residenceCityRaw = formData.get('residenceCity')
+
+  if (
+    !firstNameRaw ||
+    typeof firstNameRaw !== 'string' ||
+    !lastNameRaw ||
+    typeof lastNameRaw !== 'string' ||
+    !birthYearRaw ||
+    typeof birthYearRaw !== 'string' ||
+    !phoneRaw ||
+    typeof phoneRaw !== 'string'
+  ) {
+    return { success: false, error: 'All required fields must be filled.' }
+  }
+
+  const firstName = firstNameRaw.trim()
+  const lastName = lastNameRaw.trim()
+  const birthYear = Number(birthYearRaw)
+  const phone = phoneRaw.trim()
+  const email = emailRaw && typeof emailRaw === 'string' ? emailRaw.trim() : undefined
+  const residenceCity =
+    residenceCityRaw && typeof residenceCityRaw === 'string' ? residenceCityRaw.trim() : undefined
 
   if (!firstName || !lastName || !birthYear || !phone) {
     return { success: false, error: 'All required fields must be filled.' }

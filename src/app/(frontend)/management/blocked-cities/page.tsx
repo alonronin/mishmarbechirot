@@ -1,7 +1,10 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
+import type { Metadata } from 'next'
 import { Input } from '@/components/ui/input'
 import { BlockedCitiesList } from './blocked-cities-list'
+
+export const metadata: Metadata = { title: 'ערים חסומות' }
 
 export default async function BlockedCitiesPage(props: {
   searchParams: Promise<{ search?: string }>

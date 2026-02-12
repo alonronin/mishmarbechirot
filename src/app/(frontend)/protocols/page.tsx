@@ -2,6 +2,7 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { getCurrentUser } from '@/app/(frontend)/login/actions'
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import { Badge } from '@/components/ui/badge'
 import {
   Table,
@@ -20,6 +21,8 @@ import {
 } from '@/components/ui/select'
 import type { Where } from 'payload'
 import type { PollingStation, City, Protocol } from '@/payload-types'
+
+export const metadata: Metadata = { title: 'תור ביקורת פרוטוקולים' }
 
 const statusVariant: Record<
   Protocol['status'],

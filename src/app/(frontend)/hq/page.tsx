@@ -1,9 +1,12 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import type { Report, PollingStation, City } from '@/payload-types'
+
+export const metadata: Metadata = { title: 'חדר מלחמה' }
 
 function urgencyColor(urgency: Report['urgency']) {
   if (urgency === 'red') return 'destructive' as const

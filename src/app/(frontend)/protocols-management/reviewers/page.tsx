@@ -1,5 +1,6 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
+import type { Metadata } from 'next'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Table,
@@ -11,6 +12,8 @@ import {
 } from '@/components/ui/table'
 import { AssignForm } from './assign-form'
 import type { User } from '@/payload-types'
+
+export const metadata: Metadata = { title: 'ניהול בודקים' }
 
 export default async function ReviewersPage() {
   const payload = await getPayload({ config: await config })

@@ -46,7 +46,7 @@ export function PartySelector({
             type="button"
             onClick={() => setSelected(party.id)}
             className={cn(
-              'rounded-lg border p-4 text-right transition-colors',
+              'rounded-lg border p-4 text-start transition-colors',
               selected === party.id
                 ? 'border-primary bg-primary/5 ring-2 ring-primary'
                 : 'hover:bg-muted',

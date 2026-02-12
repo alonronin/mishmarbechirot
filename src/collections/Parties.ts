@@ -1,9 +1,19 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, Access } from 'payload'
+
+const isAdmin: Access = ({ req: { user } }) => {
+  return user?.role === 'admin'
+}
 
 export const Parties: CollectionConfig = {
   slug: 'parties',
   admin: {
     useAsTitle: 'name',
+  },
+  access: {
+    create: isAdmin,
+    read: () => true,
+    update: isAdmin,
+    delete: isAdmin,
   },
   fields: [
     {

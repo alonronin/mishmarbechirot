@@ -1,4 +1,7 @@
+import type { Metadata } from 'next'
 import { ResultsForm } from './results-form'
+
+export const metadata: Metadata = { title: 'הזנת תוצאות' }
 
 export default async function ResultsPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params

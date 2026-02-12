@@ -19,6 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { toast } from 'sonner'
 import { bulkAssign } from '../actions'
 import type { Protocol, PollingStation, City, User } from '@/payload-types'
 
@@ -46,6 +47,7 @@ export function AssignForm({
     if (!reviewerId || selected.size === 0) return
     startTransition(async () => {
       await bulkAssign(Array.from(selected), reviewerId)
+      toast.success(`${selected.size} protocols assigned`)
       setSelected(new Set())
     })
   }
@@ -70,7 +72,7 @@ export function AssignForm({
             </SelectContent>
           </Select>
           <Button onClick={handleAssign} disabled={isPending || !reviewerId || selected.size === 0}>
-            Assign {selected.size > 0 ? `(${selected.size})` : ''}
+            {isPending ? 'Assigning...' : `Assign ${selected.size > 0 ? `(${selected.size})` : ''}`}
           </Button>
         </div>
 

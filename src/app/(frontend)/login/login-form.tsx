@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -20,7 +21,10 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
       router.push(redirectTo || '/')
       router.refresh()
     }
-  }, [state.success, redirectTo, router])
+    if (state.error) {
+      toast.error(state.error)
+    }
+  }, [state.success, state.error, redirectTo, router])
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">

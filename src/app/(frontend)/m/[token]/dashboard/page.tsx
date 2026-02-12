@@ -1,11 +1,14 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { notFound, redirect } from 'next/navigation'
+import type { Metadata } from 'next'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { PreElection } from '@/components/dashboard/pre-election'
 import { ActionGrid } from '@/components/dashboard/action-grid'
 import { PostElection } from '@/components/dashboard/post-election'
 import type { Assignment, PollingStation, City, Party } from '@/payload-types'
+
+export const metadata: Metadata = { title: 'לוח בקרה' }
 
 type PopulatedAssignment = Assignment & {
   pollingStation: PollingStation & { city: City }

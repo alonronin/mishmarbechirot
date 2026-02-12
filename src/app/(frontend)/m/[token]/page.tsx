@@ -1,7 +1,10 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { notFound, redirect } from 'next/navigation'
+import type { Metadata } from 'next'
 import { VerifyForm } from './verify-form'
+
+export const metadata: Metadata = { title: 'אימות זהות' }
 
 export default async function VerifyPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params

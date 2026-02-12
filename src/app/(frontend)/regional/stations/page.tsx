@@ -2,12 +2,15 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { redirect } from 'next/navigation'
 import { getCurrentUser } from '@/app/(frontend)/login/actions'
+import type { Metadata } from 'next'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import type { PollingStation, City, Assignment, Registrant } from '@/payload-types'
 import type { Where } from 'payload'
+
+export const metadata: Metadata = { title: 'קלפיות באזור' }
 
 export default async function RegionalStationsPage({
   searchParams,

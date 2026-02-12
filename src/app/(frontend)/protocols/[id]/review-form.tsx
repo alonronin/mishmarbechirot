@@ -7,6 +7,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
+import { toast } from 'sonner'
 import { submitReview, flagDiscrepancy } from '../actions'
 import type { Protocol } from '@/payload-types'
 
@@ -24,11 +25,12 @@ export function ReviewForm({ protocol }: { protocol: Protocol }) {
     try {
       voteData = JSON.parse(voteDataStr)
     } catch {
-      alert('Invalid JSON for vote data')
+      toast.error('Invalid JSON for vote data')
       return
     }
     startTransition(async () => {
       await submitReview(protocol.id, { voteData, notes, scanIssue, status })
+      toast.success(status === 'reviewed' ? 'Review submitted' : 'Draft saved')
       router.push('/protocols')
     })
   }
@@ -36,6 +38,7 @@ export function ReviewForm({ protocol }: { protocol: Protocol }) {
   const handleFlag = () => {
     startTransition(async () => {
       await flagDiscrepancy(protocol.id, notes)
+      toast.success('Discrepancy flagged')
       router.push('/protocols')
     })
   }
@@ -69,17 +72,17 @@ export function ReviewForm({ protocol }: { protocol: Protocol }) {
         </div>
         <div className="flex gap-2">
           <Button onClick={() => handleSubmit('reviewed')} disabled={isPending}>
-            Mark Reviewed
+            {isPending ? 'Saving...' : 'Mark Reviewed'}
           </Button>
           <Button variant="destructive" onClick={handleFlag} disabled={isPending}>
-            Flag Discrepancy
+            {isPending ? 'Flagging...' : 'Flag Discrepancy'}
           </Button>
           <Button
             variant="secondary"
             onClick={() => handleSubmit('in_review')}
             disabled={isPending}
           >
-            Save Draft
+            {isPending ? 'Saving...' : 'Save Draft'}
           </Button>
         </div>
       </CardContent>

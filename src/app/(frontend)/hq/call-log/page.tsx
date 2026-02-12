@@ -1,10 +1,13 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
+import type { Metadata } from 'next'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { CallForm } from './call-form'
 import type { HqMessage, Registrant, User } from '@/payload-types'
+
+export const metadata: Metadata = { title: 'יומן שיחות' }
 
 export default async function CallLogPage() {
   const payload = await getPayload({ config: await config })

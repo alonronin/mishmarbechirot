@@ -2,11 +2,14 @@ import { headers as getHeaders } from 'next/headers.js'
 import Image from 'next/image'
 import { getPayload } from 'payload'
 import { fileURLToPath } from 'url'
+import type { Metadata } from 'next'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 import config from '@/payload.config'
+
+export const metadata: Metadata = { title: 'דף הבית' }
 
 export default async function HomePage() {
   const headers = await getHeaders()

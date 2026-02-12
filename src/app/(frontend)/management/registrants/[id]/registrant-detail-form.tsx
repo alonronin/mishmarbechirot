@@ -13,6 +13,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog'
+import { toast } from 'sonner'
 import { updateRegistrantProfile, updateRegistrantStatus, deleteRegistrant } from '../actions'
 import type { Registrant } from '@/payload-types'
 
@@ -28,19 +40,21 @@ export function RegistrantDetailForm({ registrant }: { registrant: Registrant })
         phone: formData.get('phone') as string,
         email: (formData.get('email') as string) || undefined,
       })
+      toast.success('Profile updated')
     })
   }
 
   const handleStatusChange = (status: string) => {
     startTransition(async () => {
       await updateRegistrantStatus(registrant.id, status as Registrant['status'])
+      toast.success(`Status changed to ${status}`)
     })
   }
 
   const handleDelete = () => {
-    if (!confirm('Are you sure you want to delete this registrant?')) return
     startTransition(async () => {
       await deleteRegistrant(registrant.id)
+      toast.success('Registrant deleted')
       router.push('/management/registrants')
     })
   }
@@ -71,7 +85,7 @@ export function RegistrantDetailForm({ registrant }: { registrant: Registrant })
             </div>
             <div className="sm:col-span-2">
               <Button type="submit" disabled={isPending}>
-                Save Changes
+                {isPending ? 'Saving...' : 'Save Changes'}
               </Button>
             </div>
           </form>
@@ -88,7 +102,7 @@ export function RegistrantDetailForm({ registrant }: { registrant: Registrant })
             onValueChange={handleStatusChange}
             disabled={isPending}
           >
-            <SelectTrigger className="w-48">
+            <SelectTrigger className="w-48" aria-label="Registrant status">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -109,18 +123,37 @@ export function RegistrantDetailForm({ registrant }: { registrant: Registrant })
         </CardHeader>
         <CardContent className="flex gap-2">
           <Button onClick={() => handleStatusChange('approved')} disabled={isPending}>
-            Approve
+            {isPending ? 'Updating...' : 'Approve'}
           </Button>
           <Button
             variant="secondary"
             onClick={() => handleStatusChange('frozen')}
             disabled={isPending}
           >
-            Freeze
+            {isPending ? 'Updating...' : 'Freeze'}
           </Button>
-          <Button variant="destructive" onClick={handleDelete} disabled={isPending}>
-            Delete
-          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="destructive" disabled={isPending}>
+                Delete
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete Registrant</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Are you sure you want to delete {registrant.firstName} {registrant.lastName}? This
+                  action cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction variant="destructive" onClick={handleDelete}>
+                  Delete
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </CardContent>
       </Card>
     </div>

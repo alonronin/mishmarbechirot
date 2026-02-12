@@ -2,6 +2,8 @@
 
 import { useState, useActionState } from 'react'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Label } from '@/components/ui/label'
 import { createAssignment, type WizardState } from '../actions'
 
 const initialState: WizardState = { success: false }
@@ -37,16 +39,18 @@ export function AgeConfirmation({
           על פי חוק הבחירות, משקיף חייב להיות מעל גיל 17. בלחיצה על האישור מטה, אני מאשר/ת שגילי מעל
           17 ושאני כשיר/ה לשמש כמשקיף/ה ביום הבחירות.
         </p>
-        <label className="flex cursor-pointer items-start gap-3">
-          <input
-            type="checkbox"
+        <div className="flex cursor-pointer items-start gap-3">
+          <Checkbox
+            id="ageConfirmed"
             name="ageConfirmed"
             checked={confirmed}
-            onChange={(e) => setConfirmed(e.target.checked)}
-            className="mt-1 h-5 w-5"
+            onCheckedChange={(checked) => setConfirmed(checked === true)}
+            aria-label="אישור גיל מעל 17"
           />
-          <span className="text-sm font-medium">אני מאשר/ת שגילי מעל 17</span>
-        </label>
+          <Label htmlFor="ageConfirmed" className="cursor-pointer text-sm font-medium">
+            אני מאשר/ת שגילי מעל 17
+          </Label>
+        </div>
       </div>
 
       <Button type="submit" disabled={!confirmed || isPending} className="w-full">

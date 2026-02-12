@@ -1,7 +1,20 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, Access } from 'payload'
+
+const isAuthenticated: Access = ({ req: { user } }) => Boolean(user)
+
+const isAdminOrProtocolReviewer: Access = ({ req: { user } }) => {
+  if (!user) return false
+  return user.role === 'admin' || user.role === 'protocol_reviewer'
+}
 
 export const Protocols: CollectionConfig = {
   slug: 'protocols',
+  access: {
+    create: isAdminOrProtocolReviewer,
+    read: isAuthenticated,
+    update: isAdminOrProtocolReviewer,
+    delete: isAdminOrProtocolReviewer,
+  },
   fields: [
     {
       name: 'pollingStation',

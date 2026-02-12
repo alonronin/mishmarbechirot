@@ -1,7 +1,15 @@
-import type { GlobalConfig } from 'payload'
+import type { GlobalConfig, Access } from 'payload'
+
+const isAdmin: Access = ({ req: { user } }) => {
+  return user?.role === 'admin'
+}
 
 export const ElectionSettings: GlobalConfig = {
   slug: 'election-settings',
+  access: {
+    read: () => true,
+    update: isAdmin,
+  },
   fields: [
     {
       name: 'electionDate',

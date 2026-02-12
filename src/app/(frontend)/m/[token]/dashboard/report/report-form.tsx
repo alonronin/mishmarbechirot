@@ -1,10 +1,11 @@
 'use client'
 
-import { useActionState } from 'react'
+import { useActionState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import {
   Select,
   SelectContent,
@@ -12,6 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { toast } from 'sonner'
 import { submitReport, type ReportState } from '../actions'
 
 const initialState: ReportState = { success: false }
@@ -34,17 +36,23 @@ const urgencyOptions = [
 export function ReportForm({ token }: { token: string }) {
   const [state, formAction, isPending] = useActionState(submitReport, initialState)
 
+  useEffect(() => {
+    if (state.success) {
+      toast.success('הדיווח נשלח בהצלחה!')
+    }
+    if (state.error) {
+      toast.error(state.error)
+    }
+  }, [state])
+
   if (state.success) {
     return (
       <Card>
         <CardContent className="p-6 text-center">
           <p className="text-lg font-medium text-green-600">הדיווח נשלח בהצלחה!</p>
-          <a
-            href={`/m/${token}/dashboard`}
-            className="mt-4 block rounded-md bg-primary px-4 py-2 text-primary-foreground"
-          >
-            חזור ללוח הבקרה
-          </a>
+          <Button asChild className="mt-4">
+            <a href={`/m/${token}/dashboard`}>חזור ללוח הבקרה</a>
+          </Button>
         </CardContent>
       </Card>
     )
@@ -61,7 +69,7 @@ export function ReportForm({ token }: { token: string }) {
           <div className="flex flex-col gap-2">
             <Label>סוג דיווח</Label>
             <Select name="type" required>
-              <SelectTrigger>
+              <SelectTrigger aria-label="סוג דיווח">
                 <SelectValue placeholder="בחר סוג..." />
               </SelectTrigger>
               <SelectContent>
@@ -77,7 +85,7 @@ export function ReportForm({ token }: { token: string }) {
           <div className="flex flex-col gap-2">
             <Label>דחיפות</Label>
             <Select name="urgency">
-              <SelectTrigger>
+              <SelectTrigger aria-label="דחיפות">
                 <SelectValue placeholder="בחר דחיפות..." />
               </SelectTrigger>
               <SelectContent>
@@ -97,13 +105,7 @@ export function ReportForm({ token }: { token: string }) {
 
           <div className="flex flex-col gap-2">
             <Label htmlFor="description">תיאור</Label>
-            <textarea
-              id="description"
-              name="description"
-              rows={4}
-              dir="rtl"
-              className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            />
+            <Textarea id="description" name="description" rows={4} dir="rtl" />
           </div>
 
           <Button type="submit" disabled={isPending} className="w-full">

@@ -9,6 +9,12 @@ export type WizardState = {
   error?: string
 }
 
+function getStringField(formData: FormData, name: string): string | null {
+  const value = formData.get(name)
+  if (!value || typeof value !== 'string') return null
+  return value.trim() || null
+}
+
 async function getRegistrantByToken(token: string) {
   const payload = await getPayload({ config: await config })
   const { docs } = await payload.find({
@@ -16,12 +22,16 @@ async function getRegistrantByToken(token: string) {
     where: { personalToken: { equals: token } },
     limit: 1,
   })
-  return { registrant: docs[0], payload }
+  return { registrant: docs[0] ?? null, payload }
 }
 
 export async function saveShift(_prevState: WizardState, formData: FormData): Promise<WizardState> {
-  const token = formData.get('token') as string
-  const shift = formData.get('shift') as string
+  const token = getStringField(formData, 'token')
+  const shift = getStringField(formData, 'shift')
+
+  if (!token) {
+    return { success: false, error: 'חסר טוקן.' }
+  }
 
   if (!shift) {
     return { success: false, error: 'יש לבחור משמרת.' }
@@ -36,9 +46,13 @@ export async function saveShift(_prevState: WizardState, formData: FormData): Pr
 }
 
 export async function saveCity(_prevState: WizardState, formData: FormData): Promise<WizardState> {
-  const token = formData.get('token') as string
-  const shift = formData.get('shift') as string
-  const city = formData.get('city') as string
+  const token = getStringField(formData, 'token')
+  const shift = getStringField(formData, 'shift')
+  const city = getStringField(formData, 'city')
+
+  if (!token || !shift) {
+    return { success: false, error: 'חסרים פרטים.' }
+  }
 
   if (!city) {
     return { success: false, error: 'יש לבחור עיר.' }
@@ -51,10 +65,14 @@ export async function saveStation(
   _prevState: WizardState,
   formData: FormData,
 ): Promise<WizardState> {
-  const token = formData.get('token') as string
-  const shift = formData.get('shift') as string
-  const city = formData.get('city') as string
-  const station = formData.get('station') as string
+  const token = getStringField(formData, 'token')
+  const shift = getStringField(formData, 'shift')
+  const city = getStringField(formData, 'city')
+  const station = getStringField(formData, 'station')
+
+  if (!token || !shift || !city) {
+    return { success: false, error: 'חסרים פרטים.' }
+  }
 
   if (!station) {
     return { success: false, error: 'יש לבחור קלפי.' }
@@ -64,11 +82,15 @@ export async function saveStation(
 }
 
 export async function saveParty(_prevState: WizardState, formData: FormData): Promise<WizardState> {
-  const token = formData.get('token') as string
-  const shift = formData.get('shift') as string
-  const city = formData.get('city') as string
-  const station = formData.get('station') as string
-  const party = formData.get('party') as string
+  const token = getStringField(formData, 'token')
+  const shift = getStringField(formData, 'shift')
+  const city = getStringField(formData, 'city')
+  const station = getStringField(formData, 'station')
+  const party = getStringField(formData, 'party')
+
+  if (!token || !shift || !city || !station) {
+    return { success: false, error: 'חסרים פרטים.' }
+  }
 
   if (!party) {
     return { success: false, error: 'יש לבחור מפלגה.' }
@@ -83,12 +105,16 @@ export async function createAssignment(
   _prevState: WizardState,
   formData: FormData,
 ): Promise<WizardState> {
-  const token = formData.get('token') as string
-  const shift = formData.get('shift') as string
-  const city = formData.get('city') as string
-  const station = formData.get('station') as string
-  const party = formData.get('party') as string
+  const token = getStringField(formData, 'token')
+  const shift = getStringField(formData, 'shift')
+  const city = getStringField(formData, 'city')
+  const station = getStringField(formData, 'station')
+  const party = getStringField(formData, 'party')
   const ageConfirmed = formData.get('ageConfirmed') === 'on'
+
+  if (!token) {
+    return { success: false, error: 'חסר טוקן.' }
+  }
 
   if (!ageConfirmed) {
     return { success: false, error: 'יש לאשר שגילך מעל 17.' }

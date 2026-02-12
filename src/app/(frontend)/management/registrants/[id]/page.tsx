@@ -2,6 +2,7 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
@@ -14,6 +15,8 @@ import {
 } from '@/components/ui/table'
 import { RegistrantDetailForm } from './registrant-detail-form'
 import type { Assignment, PollingStation, City, Party } from '@/payload-types'
+
+export const metadata: Metadata = { title: 'פרטי נרשם' }
 
 export default async function RegistrantDetailPage(props: { params: Promise<{ id: string }> }) {
   const { id } = await props.params

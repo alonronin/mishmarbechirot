@@ -5,6 +5,15 @@ import { useRouter } from 'next/navigation'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { toast } from 'sonner'
 import { logCall } from './actions'
 
 interface Observer {
@@ -39,6 +48,7 @@ export function CallForm({ observers }: { observers: Observer[] }) {
     if (!selected || !notes.trim()) return
     startTransition(async () => {
       await logCall(selected.id, notes, outcome)
+      toast.success('Call logged successfully')
       setNotes('')
       setSelected(null)
       setSearch('')
@@ -49,7 +59,7 @@ export function CallForm({ observers }: { observers: Observer[] }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
       <div className="space-y-1">
-        <label className="text-sm font-medium">Observer</label>
+        <Label>Observer</Label>
         {selected ? (
           <div className="flex items-center gap-2">
             <span className="text-sm">
@@ -73,9 +83,10 @@ export function CallForm({ observers }: { observers: Observer[] }) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search observer by name or phone..."
+              aria-label="Search observer"
             />
             {filtered.length > 0 && (
-              <div className="absolute z-10 mt-1 w-full border rounded bg-background shadow-md max-h-48 overflow-auto">
+              <div className="absolute z-10 mt-1 w-full rounded border bg-background shadow-md max-h-48 overflow-auto">
                 {filtered.map((o) => (
                   <button
                     key={o.id}
@@ -84,7 +95,7 @@ export function CallForm({ observers }: { observers: Observer[] }) {
                       setSelected(o)
                       setSearch('')
                     }}
-                    className="w-full text-left px-3 py-2 text-sm hover:bg-muted"
+                    className="w-full text-start px-3 py-2 text-sm hover:bg-muted"
                   >
                     {o.firstName} {o.lastName} - {o.phone}
                   </button>
@@ -96,22 +107,23 @@ export function CallForm({ observers }: { observers: Observer[] }) {
       </div>
 
       <div className="space-y-1">
-        <label className="text-sm font-medium">Outcome</label>
-        <select
-          value={outcome}
-          onChange={(e) => setOutcome(e.target.value)}
-          className="border rounded px-2 py-1 text-sm bg-background w-full"
-        >
-          <option value="contacted">Contacted</option>
-          <option value="no_answer">No Answer</option>
-          <option value="callback">Callback Needed</option>
-          <option value="issue_resolved">Issue Resolved</option>
-          <option value="escalated">Escalated</option>
-        </select>
+        <Label>Outcome</Label>
+        <Select value={outcome} onValueChange={setOutcome}>
+          <SelectTrigger aria-label="Call outcome">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="contacted">Contacted</SelectItem>
+            <SelectItem value="no_answer">No Answer</SelectItem>
+            <SelectItem value="callback">Callback Needed</SelectItem>
+            <SelectItem value="issue_resolved">Issue Resolved</SelectItem>
+            <SelectItem value="escalated">Escalated</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       <div className="space-y-1">
-        <label className="text-sm font-medium">Notes</label>
+        <Label>Notes</Label>
         <Textarea
           value={notes}
           onChange={(e) => setNotes(e.target.value)}

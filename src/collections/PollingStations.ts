@@ -1,9 +1,21 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, Access } from 'payload'
+
+const isAuthenticated: Access = ({ req: { user } }) => Boolean(user)
+
+const isAdmin: Access = ({ req: { user } }) => {
+  return user?.role === 'admin'
+}
 
 export const PollingStations: CollectionConfig = {
   slug: 'polling-stations',
   admin: {
     useAsTitle: 'stationNumber',
+  },
+  access: {
+    create: isAdmin,
+    read: isAuthenticated,
+    update: isAdmin,
+    delete: isAdmin,
   },
   fields: [
     {
@@ -16,6 +28,7 @@ export const PollingStations: CollectionConfig = {
       type: 'relationship',
       relationTo: 'cities',
       required: true,
+      index: true,
     },
     {
       name: 'address',

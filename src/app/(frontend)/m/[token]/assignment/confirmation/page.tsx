@@ -1,8 +1,11 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { redirect } from 'next/navigation'
+import type { Metadata } from 'next'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+
+export const metadata: Metadata = { title: 'אישור שיבוץ' }
 
 const shiftLabels: Record<string, string> = {
   morning: 'בוקר',

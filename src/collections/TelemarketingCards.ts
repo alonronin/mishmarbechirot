@@ -1,13 +1,27 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, Access } from 'payload'
+
+const isAuthenticated: Access = ({ req: { user } }) => Boolean(user)
+
+const isAdminOrHQ: Access = ({ req: { user } }) => {
+  if (!user) return false
+  return user.role === 'admin' || user.role === 'hq_operator'
+}
 
 export const TelemarketingCards: CollectionConfig = {
   slug: 'telemarketing-cards',
+  access: {
+    create: isAdminOrHQ,
+    read: isAuthenticated,
+    update: isAuthenticated,
+    delete: isAdminOrHQ,
+  },
   fields: [
     {
       name: 'registrant',
       type: 'relationship',
       relationTo: 'registrants',
       required: true,
+      index: true,
     },
     {
       name: 'status',

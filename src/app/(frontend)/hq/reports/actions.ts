@@ -2,6 +2,7 @@
 
 import { getPayload } from 'payload'
 import config from '@/payload.config'
+import { revalidatePath } from 'next/cache'
 import { getCurrentUser } from '@/app/(frontend)/login/actions'
 import { sendHQReplySMS } from '@/lib/sms'
 import type { Report, Registrant } from '@/payload-types'
@@ -22,6 +23,7 @@ export async function updateReportStatus(reportId: string, status: Report['statu
     id: reportId,
     data: { status },
   })
+  revalidatePath('/hq/reports')
 }
 
 export async function addReportTags(reportId: string, tags: NonNullable<Report['tags']>) {
@@ -32,6 +34,7 @@ export async function addReportTags(reportId: string, tags: NonNullable<Report['
     id: reportId,
     data: { tags },
   })
+  revalidatePath('/hq/reports')
 }
 
 export async function sendReplyToObserver(reportId: string, content: string) {
@@ -61,6 +64,8 @@ export async function sendReplyToObserver(reportId: string, content: string) {
   if (registrant.phone) {
     await sendHQReplySMS(registrant.phone, content, registrant.id)
   }
+
+  revalidatePath('/hq/reports')
 }
 
 export async function forwardToRegional(reportId: string) {
@@ -71,4 +76,6 @@ export async function forwardToRegional(reportId: string) {
     id: reportId,
     data: { forwardedToRegional: true },
   })
+  revalidatePath('/hq/reports')
+  revalidatePath('/regional/reports')
 }

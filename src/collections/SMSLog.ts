@@ -1,20 +1,42 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, Access } from 'payload'
+
+const isAdmin: Access = ({ req: { user } }) => {
+  return user?.role === 'admin'
+}
+
+const isAdminOrHQ: Access = ({ req: { user } }) => {
+  if (!user) return false
+  return user.role === 'admin' || user.role === 'hq_operator'
+}
 
 export const SMSLog: CollectionConfig = {
   slug: 'sms-log',
   admin: {
     useAsTitle: 'phone',
   },
+  access: {
+    create: isAdmin,
+    read: isAdminOrHQ,
+    update: isAdmin,
+    delete: isAdmin,
+  },
   fields: [
     {
       name: 'phone',
       type: 'text',
       required: true,
+      index: true,
+      validate: (value: unknown) => {
+        if (!value || typeof value !== 'string') return 'Phone is required'
+        if (!/^0[2-9]\d{7,8}$/.test(value)) return 'Invalid Israeli phone number'
+        return true
+      },
     },
     {
       name: 'registrant',
       type: 'relationship',
       relationTo: 'registrants',
+      index: true,
     },
     {
       name: 'type',

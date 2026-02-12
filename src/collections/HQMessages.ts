@@ -1,7 +1,19 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, Access } from 'payload'
+
+const isAuthenticated: Access = ({ req: { user } }) => Boolean(user)
+
+const isAdmin: Access = ({ req: { user } }) => {
+  return user?.role === 'admin'
+}
 
 export const HQMessages: CollectionConfig = {
   slug: 'hq-messages',
+  access: {
+    create: isAdmin,
+    read: isAuthenticated,
+    update: isAdmin,
+    delete: isAdmin,
+  },
   fields: [
     {
       name: 'assignment',

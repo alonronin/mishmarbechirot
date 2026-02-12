@@ -1,4 +1,4 @@
-import type { Config, Plugin } from 'payload'
+import type { Config, Payload, Plugin } from 'payload'
 import type { PayloadEventsPluginConfig, SanitizedPayloadEventsConfig } from './types'
 import { createPayloadEventsCollection } from './collection'
 import { createAfterChangeHook, createAfterDeleteHook } from './hooks'
@@ -9,16 +9,20 @@ const DEFAULT_CONFIG: SanitizedPayloadEventsConfig = {
   collections: 'all',
   retentionMs: 60 * 60 * 1000, // 1 hour
   pollIntervalMs: 1000, // 1 second
+  cleanupIntervalMs: 5 * 60 * 1000, // 5 minutes
   disabled: false,
   admin: {},
+  eventFilter: {},
 }
 
 const sanitizeConfig = (options?: PayloadEventsPluginConfig): SanitizedPayloadEventsConfig => ({
   collections: options?.collections ?? 'all',
   retentionMs: options?.retentionMs ?? DEFAULT_CONFIG.retentionMs,
   pollIntervalMs: options?.pollIntervalMs ?? DEFAULT_CONFIG.pollIntervalMs,
+  cleanupIntervalMs: options?.cleanupIntervalMs ?? DEFAULT_CONFIG.cleanupIntervalMs,
   disabled: options?.disabled ?? DEFAULT_CONFIG.disabled,
   admin: options?.admin ?? DEFAULT_CONFIG.admin,
+  eventFilter: options?.eventFilter ?? DEFAULT_CONFIG.eventFilter,
 })
 
 export const payloadEventsPlugin =
@@ -70,7 +74,7 @@ export const payloadEventsPlugin =
 
     // Set up onInit for cleanup job
     const incomingOnInit = incomingConfig.onInit
-    const onInit = async (payload: any) => {
+    const onInit = async (payload: Payload) => {
       if (incomingOnInit) await incomingOnInit(payload)
 
       // Start cleanup job

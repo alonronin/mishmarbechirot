@@ -1,6 +1,9 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
+import type { Metadata } from 'next'
 import { AssignmentLevelsForm } from './assignment-levels-form'
+
+export const metadata: Metadata = { title: 'רמות שיבוץ' }
 
 export default async function AssignmentLevelsPage() {
   const payload = await getPayload({ config: await config })

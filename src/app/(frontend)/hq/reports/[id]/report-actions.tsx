@@ -6,6 +6,14 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Badge } from '@/components/ui/badge'
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { toast } from 'sonner'
+import {
   updateReportStatus,
   addReportTags,
   sendReplyToObserver,
@@ -25,25 +33,25 @@ export function StatusSelector({
   const [isPending, startTransition] = useTransition()
   const router = useRouter()
 
-  function handleChange(e: React.ChangeEvent<HTMLSelectElement>) {
-    const value = e.target.value as Report['status']
+  function handleChange(value: string) {
     startTransition(async () => {
-      await updateReportStatus(reportId, value)
+      await updateReportStatus(reportId, value as Report['status'])
+      toast.success('Status updated')
       router.refresh()
     })
   }
 
   return (
-    <select
-      value={currentStatus}
-      onChange={handleChange}
-      disabled={isPending}
-      className="border rounded px-2 py-1 text-sm bg-background"
-    >
-      <option value="new">New</option>
-      <option value="in_progress">In Progress</option>
-      <option value="handled">Handled</option>
-    </select>
+    <Select value={currentStatus} onValueChange={handleChange} disabled={isPending}>
+      <SelectTrigger className="w-40" aria-label="Report status">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="new">New</SelectItem>
+        <SelectItem value="in_progress">In Progress</SelectItem>
+        <SelectItem value="handled">Handled</SelectItem>
+      </SelectContent>
+    </Select>
   )
 }
 
@@ -75,6 +83,9 @@ export function TagManager({
           variant={tags.includes(tag) ? 'default' : 'outline'}
           className="cursor-pointer"
           onClick={() => !isPending && toggleTag(tag)}
+          role="checkbox"
+          aria-checked={tags.includes(tag)}
+          aria-label={`Tag: ${tag}`}
         >
           {tag}
         </Badge>
@@ -93,6 +104,7 @@ export function ReplyForm({ reportId }: { reportId: string }) {
     if (!content.trim()) return
     startTransition(async () => {
       await sendReplyToObserver(reportId, content)
+      toast.success('Reply sent via SMS')
       setContent('')
       router.refresh()
     })
@@ -105,6 +117,7 @@ export function ReplyForm({ reportId }: { reportId: string }) {
         onChange={(e) => setContent(e.target.value)}
         placeholder="Reply to observer..."
         rows={3}
+        aria-label="Reply message"
       />
       <Button type="submit" size="sm" disabled={isPending || !content.trim()}>
         {isPending ? 'Sending...' : 'Send Reply (SMS)'}
@@ -126,6 +139,7 @@ export function ForwardButton({
   function handleClick() {
     startTransition(async () => {
       await forwardToRegional(reportId)
+      toast.success('Forwarded to regional')
       router.refresh()
     })
   }

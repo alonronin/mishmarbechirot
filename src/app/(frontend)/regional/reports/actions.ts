@@ -2,6 +2,7 @@
 
 import { getPayload } from 'payload'
 import config from '@/payload.config'
+import { revalidatePath } from 'next/cache'
 import { getCurrentUser } from '@/app/(frontend)/login/actions'
 import type { Report } from '@/payload-types'
 
@@ -21,4 +22,5 @@ export async function updateRegionalReportStatus(reportId: string, status: Repor
     id: reportId,
     data: { status },
   })
+  revalidatePath('/regional/reports')
 }

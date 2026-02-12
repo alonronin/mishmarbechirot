@@ -1,8 +1,11 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
+import type { Metadata } from 'next'
 import { Stepper } from '@/components/assignment/stepper'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ShiftSelector } from './shift-selector'
+
+export const metadata: Metadata = { title: 'בחירת משמרת' }
 
 export default async function Step1Page({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params

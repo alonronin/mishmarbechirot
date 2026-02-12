@@ -1,19 +1,57 @@
-import type { Endpoint, Where } from 'payload'
-import type { PayloadEvent, SanitizedPayloadEventsConfig } from './types'
+import type { CollectionSlug, Endpoint, Where } from 'payload'
+import type { PayloadEvent, SanitizedPayloadEventsConfig, UserRole } from './types'
+
+const EVENTS_COLLECTION = 'payload-events' as CollectionSlug
+
+/**
+ * Resolve which collection event names this user may receive.
+ * Returns null if the user can see all events.
+ */
+const getAllowedEventPrefixes = (
+  userRole: UserRole | undefined,
+  config: SanitizedPayloadEventsConfig,
+): string[] | null => {
+  if (!userRole) return []
+
+  const roleMap = config.eventFilter.roleCollections
+  // Admin sees everything by default
+  if (userRole === 'admin' && (!roleMap || !roleMap.admin)) return null
+
+  const allowed = roleMap?.[userRole]
+  if (!allowed) {
+    // If no mapping configured, admin sees all, others see none
+    return userRole === 'admin' ? null : []
+  }
+  if (allowed === 'all') return null
+  return allowed as string[]
+}
 
 export const createSSEEndpoint = (config: SanitizedPayloadEventsConfig): Endpoint => ({
   path: '/_events/stream',
   method: 'get',
   handler: async (req) => {
+    // Auth check — require authenticated user
+    if (!req.user) {
+      return Response.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
     if (!req.url) {
       return new Response('Bad Request', { status: 400 })
+    }
+
+    const userRole = (req.user as { role?: UserRole }).role
+    const allowedPrefixes = getAllowedEventPrefixes(userRole, config)
+
+    // If user has no allowed collections, reject
+    if (allowedPrefixes && allowedPrefixes.length === 0) {
+      return Response.json({ error: 'Forbidden' }, { status: 403 })
     }
 
     const url = new URL(req.url)
     const eventsParam = url.searchParams.get('events')
     const lastEventIdParam = url.searchParams.get('lastEventId') || req.headers.get('Last-Event-ID')
 
-    // Parse events filter
+    // Parse events filter from query param
     const eventsFilter = eventsParam ? eventsParam.split(',') : null
 
     // Track last sent event ID
@@ -44,12 +82,20 @@ export const createSSEEndpoint = (config: SanitizedPayloadEventsConfig): Endpoin
               whereConditions.push({ name: { in: eventsFilter } })
             }
 
+            // Apply role-based event filtering
+            if (allowedPrefixes) {
+              const prefixConditions = allowedPrefixes.map((prefix) => ({
+                name: { like: `${prefix}.%` },
+              }))
+              if (prefixConditions.length > 0) {
+                whereConditions.push({ or: prefixConditions })
+              }
+            }
+
             const where: Where = whereConditions.length > 0 ? { and: whereConditions } : {}
 
-            // Query new events (cast to any since collection is added by plugin)
-            // Use overrideAccess since this is an internal plugin operation
-            const events = await (req.payload as any).find({
-              collection: 'payload-events',
+            const events = await req.payload.find({
+              collection: EVENTS_COLLECTION,
               where,
               sort: 'createdAt',
               limit: 100,

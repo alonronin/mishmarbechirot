@@ -2,9 +2,12 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { redirect } from 'next/navigation'
 import { getCurrentUser } from '@/app/(frontend)/login/actions'
+import type { Metadata } from 'next'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import type { Assignment, Registrant, PollingStation, City } from '@/payload-types'
+
+export const metadata: Metadata = { title: 'משקיפים באזור' }
 
 export default async function RegionalObserversPage() {
   const user = await getCurrentUser()

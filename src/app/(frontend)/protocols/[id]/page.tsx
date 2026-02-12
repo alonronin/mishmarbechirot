@@ -2,10 +2,13 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ReviewForm } from './review-form'
 import type { PollingStation, City, Media } from '@/payload-types'
+
+export const metadata: Metadata = { title: 'ביקורת פרוטוקול' }
 
 export default async function ProtocolReviewPage(props: { params: Promise<{ id: string }> }) {
   const { id } = await props.params

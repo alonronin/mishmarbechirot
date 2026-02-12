@@ -1,8 +1,11 @@
 import { redirect } from 'next/navigation'
+import type { Metadata } from 'next'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { getCurrentUser, logout } from '../../login/actions'
+
+export const metadata: Metadata = { title: 'לוח בקרה' }
 
 export default async function DashboardPage() {
   const user = await getCurrentUser()

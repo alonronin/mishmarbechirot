@@ -1,7 +1,10 @@
 import { redirect } from 'next/navigation'
+import type { Metadata } from 'next'
 
 import { getCurrentUser } from './actions'
 import { LoginForm } from './login-form'
+
+export const metadata: Metadata = { title: 'התחברות' }
 
 type Props = {
   searchParams: Promise<{ redirectTo?: string }>

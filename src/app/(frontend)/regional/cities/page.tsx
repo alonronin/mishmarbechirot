@@ -2,10 +2,13 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { redirect } from 'next/navigation'
 import { getCurrentUser } from '@/app/(frontend)/login/actions'
+import type { Metadata } from 'next'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import type { City } from '@/payload-types'
+
+export const metadata: Metadata = { title: 'ערים באזור' }
 
 export default async function RegionalCitiesPage() {
   const user = await getCurrentUser()

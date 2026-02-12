@@ -1,11 +1,14 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
+import type { Metadata } from 'next'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import type { PollingStation, City, Assignment, Registrant, Report } from '@/payload-types'
 import type { Where } from 'payload'
+
+export const metadata: Metadata = { title: 'חיפוש קלפיות' }
 
 export default async function StationsPage({
   searchParams,

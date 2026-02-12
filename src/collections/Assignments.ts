@@ -1,19 +1,34 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, Access } from 'payload'
+
+const isAuthenticated: Access = ({ req: { user } }) => Boolean(user)
+
+const isAdminOrHQ: Access = ({ req: { user } }) => {
+  if (!user) return false
+  return user.role === 'admin' || user.role === 'hq_operator'
+}
 
 export const Assignments: CollectionConfig = {
   slug: 'assignments',
+  access: {
+    create: isAdminOrHQ,
+    read: isAuthenticated,
+    update: isAdminOrHQ,
+    delete: isAdminOrHQ,
+  },
   fields: [
     {
       name: 'registrant',
       type: 'relationship',
       relationTo: 'registrants',
       required: true,
+      index: true,
     },
     {
       name: 'pollingStation',
       type: 'relationship',
       relationTo: 'polling-stations',
       required: true,
+      index: true,
     },
     {
       name: 'city',
@@ -43,6 +58,7 @@ export const Assignments: CollectionConfig = {
       type: 'select',
       required: true,
       defaultValue: 'active',
+      index: true,
       options: [
         { label: 'Active', value: 'active' },
         { label: 'Cancelled', value: 'cancelled' },

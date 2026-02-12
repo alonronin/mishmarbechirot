@@ -1,9 +1,12 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { notFound } from 'next/navigation'
+import type { Metadata } from 'next'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { MessageReply } from './message-reply'
+
+export const metadata: Metadata = { title: 'הודעות' }
 
 export default async function MessagesPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params

@@ -1,6 +1,9 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
+import type { Metadata } from 'next'
 import { RegisterForm } from './register-form'
+
+export const metadata: Metadata = { title: 'הרשמה' }
 
 export default async function RegisterPage() {
   const payload = await getPayload({ config: await config })

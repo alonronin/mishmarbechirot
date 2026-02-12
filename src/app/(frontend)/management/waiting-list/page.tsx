@@ -1,5 +1,6 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
+import type { Metadata } from 'next'
 import {
   Table,
   TableBody,
@@ -9,6 +10,8 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import type { City, Registrant } from '@/payload-types'
+
+export const metadata: Metadata = { title: 'רשימת המתנה' }
 
 export default async function WaitingListPage() {
   const payload = await getPayload({ config: await config })

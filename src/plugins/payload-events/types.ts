@@ -1,6 +1,22 @@
 import type { CollectionSlug, CollectionAdminOptions } from 'payload'
 import type { ReactNode } from 'react'
 
+export type UserRole =
+  | 'admin'
+  | 'hq_operator'
+  | 'regional_observer'
+  | 'protocol_reviewer'
+  | 'telemarketer'
+
+export interface EventFilterConfig {
+  /**
+   * Map of user roles to collection slugs they can receive events for.
+   * If a role is not listed, no events are sent.
+   * 'admin' defaults to all collections if not specified.
+   */
+  roleCollections?: Partial<Record<UserRole, CollectionSlug[] | 'all'>>
+}
+
 export interface PayloadEventsPluginConfig {
   /**
    * Collections to broadcast events for.
@@ -18,6 +34,11 @@ export interface PayloadEventsPluginConfig {
    */
   pollIntervalMs?: number
   /**
+   * Cleanup job interval in milliseconds.
+   * Default: 300000 (5 minutes)
+   */
+  cleanupIntervalMs?: number
+  /**
    * Disable plugin (keeps collection for schema consistency).
    * Default: false
    */
@@ -27,14 +48,21 @@ export interface PayloadEventsPluginConfig {
    * Default: { hidden: true, group: 'System' }
    */
   admin?: Partial<CollectionAdminOptions>
+  /**
+   * Event filtering configuration per user role.
+   * Default: admin sees all, others see none
+   */
+  eventFilter?: EventFilterConfig
 }
 
 export interface SanitizedPayloadEventsConfig {
   collections: CollectionSlug[] | 'all'
   retentionMs: number
   pollIntervalMs: number
+  cleanupIntervalMs: number
   disabled: boolean
   admin: Partial<CollectionAdminOptions>
+  eventFilter: EventFilterConfig
 }
 
 export interface PayloadEvent {
@@ -47,11 +75,12 @@ export interface PayloadEvent {
 
 export type PayloadEventOperation = 'create' | 'update' | 'delete'
 
-export interface CRUDEventPayload {
+export type CRUDEventPayload = {
   collection: string
   operation: PayloadEventOperation
   documentId: string
   document: Record<string, unknown>
+  [key: string]: unknown
 }
 
 export type SubscribeCallback = (event: PayloadEvent) => void

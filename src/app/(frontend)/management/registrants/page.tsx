@@ -1,5 +1,6 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
+import type { Metadata } from 'next'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -10,6 +11,8 @@ import {
 } from '@/components/ui/select'
 import { RegistrantTable } from './registrant-table'
 import type { Where } from 'payload'
+
+export const metadata: Metadata = { title: 'נרשמים' }
 
 export default async function RegistrantsPage(props: {
   searchParams: Promise<{ search?: string; status?: string; page?: string }>

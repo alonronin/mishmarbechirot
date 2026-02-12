@@ -1,6 +1,9 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
+import type { Metadata } from 'next'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+
+export const metadata: Metadata = { title: 'ניהול' }
 
 export default async function ManagementDashboard() {
   const payload = await getPayload({ config: await config })

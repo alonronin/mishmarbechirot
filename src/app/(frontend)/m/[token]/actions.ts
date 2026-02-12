@@ -47,11 +47,11 @@ export async function verifyIdentity(
 
     const registrant = docs[0]
     if (!registrant) {
-      return { success: false, error: 'Registrant not found.' }
+      return { success: false, error: 'קישור לא תקין.' }
     }
 
     if (registrant.idVerified) {
-      return { success: false, error: 'Already verified.' }
+      return { success: false, error: 'הזהות כבר אומתה.' }
     }
 
     // Check if ID number already used by another registrant

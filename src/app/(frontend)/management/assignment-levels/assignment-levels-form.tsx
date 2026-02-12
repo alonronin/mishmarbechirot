@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
+import { toast } from 'sonner'
 import { updateAssignmentLevels } from './actions'
 
 const IMPORTANCE_LEVELS = ['critical', 'high', 'medium', 'low'] as const
@@ -25,6 +26,7 @@ export function AssignmentLevelsForm({ levels }: { levels: Level[] }) {
     }))
     startTransition(async () => {
       await updateAssignmentLevels(data)
+      toast.success('Assignment levels saved')
     })
   }
 
@@ -46,13 +48,14 @@ export function AssignmentLevelsForm({ levels }: { levels: Level[] }) {
                   min={0}
                   defaultValue={current?.maxObservers ?? 0}
                   className="w-32"
+                  aria-label={`Max observers for ${importance}`}
                 />
                 <span className="text-sm text-muted-foreground">max observers</span>
               </div>
             )
           })}
           <Button type="submit" disabled={isPending}>
-            Save
+            {isPending ? 'Saving...' : 'Save'}
           </Button>
         </form>
       </CardContent>

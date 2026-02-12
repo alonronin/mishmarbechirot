@@ -1,7 +1,10 @@
 import { redirect } from 'next/navigation'
+import type { Metadata } from 'next'
 import { Stepper } from '@/components/assignment/stepper'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { AgeConfirmation } from './age-confirmation'
+
+export const metadata: Metadata = { title: 'אישור גיל' }
 
 export default async function Step5Page({
   params,

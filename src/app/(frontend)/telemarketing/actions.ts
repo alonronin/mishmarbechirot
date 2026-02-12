@@ -2,6 +2,7 @@
 
 import { getPayload } from 'payload'
 import config from '@/payload.config'
+import { revalidatePath } from 'next/cache'
 import { getCurrentUser } from '@/app/(frontend)/login/actions'
 import { sendTelemarketingSMS } from '@/lib/sms'
 import type { TelemarketingCard, Registrant } from '@/payload-types'
@@ -23,7 +24,6 @@ export async function getNextCard(): Promise<{
 
   const thirtyMinAgo = new Date(Date.now() - 30 * 60 * 1000).toISOString()
 
-  // Get stats
   const allCards = await payload.count({ collection: 'telemarketing-cards' })
   const completedCards = await payload.count({
     collection: 'telemarketing-cards',
@@ -35,7 +35,6 @@ export async function getNextCard(): Promise<{
     remaining: allCards.totalDocs - completedCards.totalDocs,
   }
 
-  // Find next available card: not completed/unreachable, and either unlocked or lock expired
   const available = await payload.find({
     collection: 'telemarketing-cards',
     where: {
@@ -61,7 +60,6 @@ export async function getNextCard(): Promise<{
 
   const card = available.docs[0]
 
-  // Lock the card for this user
   const locked = await payload.update({
     collection: 'telemarketing-cards',
     id: card.id,
@@ -100,7 +98,6 @@ export async function updateCardStatus(
     data: {
       status,
       callHistory: [...(existing.callHistory || []), newEntry],
-      // Unlock if completed or unreachable
       ...(status === 'completed' || status === 'unreachable'
         ? { lockedBy: null, lockedAt: null }
         : {}),
@@ -108,6 +105,7 @@ export async function updateCardStatus(
     depth: 2,
   })
 
+  revalidatePath('/telemarketing')
   return updated
 }
 
@@ -142,6 +140,8 @@ export async function unlockCard(cardId: string): Promise<void> {
       lockedAt: null,
     },
   })
+
+  revalidatePath('/telemarketing')
 }
 
 export async function logCall(
@@ -174,5 +174,6 @@ export async function logCall(
     depth: 2,
   })
 
+  revalidatePath('/telemarketing')
   return updated
 }

@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -29,9 +30,13 @@ export function RegisterForm({ cities }: { cities: CityOption[] }) {
 
   useEffect(() => {
     if (state.success && state.personalToken) {
+      toast.success('Registration successful!')
       router.push(`/m/${state.personalToken}`)
     }
-  }, [state.success, state.personalToken, router])
+    if (state.error) {
+      toast.error(state.error)
+    }
+  }, [state.success, state.personalToken, state.error, router])
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">

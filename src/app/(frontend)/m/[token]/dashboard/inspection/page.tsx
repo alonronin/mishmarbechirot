@@ -1,4 +1,7 @@
+import type { Metadata } from 'next'
 import { InspectionForm } from './inspection-form'
+
+export const metadata: Metadata = { title: 'רשימת ביקורת' }
 
 export default async function InspectionPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params

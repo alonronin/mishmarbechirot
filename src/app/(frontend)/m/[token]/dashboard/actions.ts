@@ -24,6 +24,12 @@ export type InspectionState = {
   error?: string
 }
 
+function getStringField(formData: FormData, name: string): string | null {
+  const value = formData.get(name)
+  if (!value || typeof value !== 'string') return null
+  return value.trim() || null
+}
+
 async function getRegistrantAndAssignment(token: string) {
   const payload = await getPayload({ config: await config })
 
@@ -53,11 +59,15 @@ export async function submitReport(
   _prevState: ReportState,
   formData: FormData,
 ): Promise<ReportState> {
-  const token = formData.get('token') as string
-  const type = formData.get('type') as string
-  const urgency = formData.get('urgency') as string
-  const title = formData.get('title') as string
-  const description = formData.get('description') as string
+  const token = getStringField(formData, 'token')
+  const type = getStringField(formData, 'type')
+  const urgency = getStringField(formData, 'urgency')
+  const title = getStringField(formData, 'title')
+  const description = getStringField(formData, 'description')
+
+  if (!token) {
+    return { success: false, error: 'חסר טוקן.' }
+  }
 
   if (!type || !title) {
     return { success: false, error: 'יש למלא את כל השדות הנדרשים.' }
@@ -83,7 +93,7 @@ export async function submitReport(
         type: type as 'report_to_hq',
         urgency: (urgency as 'blue' | 'yellow' | 'red') || undefined,
         title,
-        description,
+        description: description || undefined,
         status: 'new',
       },
     })
@@ -98,10 +108,14 @@ export async function sendMessage(
   _prevState: MessageState,
   formData: FormData,
 ): Promise<MessageState> {
-  const token = formData.get('token') as string
-  const content = formData.get('content') as string
+  const token = getStringField(formData, 'token')
+  const content = getStringField(formData, 'content')
 
-  if (!content?.trim()) {
+  if (!token) {
+    return { success: false, error: 'חסר טוקן.' }
+  }
+
+  if (!content) {
     return { success: false, error: 'יש להזין תוכן להודעה.' }
   }
 
@@ -117,7 +131,7 @@ export async function sendMessage(
         registrant: registrant.id,
         assignment: assignment?.id || undefined,
         direction: 'from_observer',
-        content: content.trim(),
+        content,
       },
     })
 
@@ -131,8 +145,12 @@ export async function submitResults(
   _prevState: ResultsState,
   formData: FormData,
 ): Promise<ResultsState> {
-  const token = formData.get('token') as string
-  const resultsJson = formData.get('results') as string
+  const token = getStringField(formData, 'token')
+  const resultsJson = getStringField(formData, 'results')
+
+  if (!token) {
+    return { success: false, error: 'חסר טוקן.' }
+  }
 
   if (!resultsJson) {
     return { success: false, error: 'יש להזין תוצאות.' }
@@ -178,8 +196,12 @@ export async function submitInspection(
   _prevState: InspectionState,
   formData: FormData,
 ): Promise<InspectionState> {
-  const token = formData.get('token') as string
-  const inspectionJson = formData.get('inspection') as string
+  const token = getStringField(formData, 'token')
+  const inspectionJson = getStringField(formData, 'inspection')
+
+  if (!token) {
+    return { success: false, error: 'חסר טוקן.' }
+  }
 
   if (!inspectionJson) {
     return { success: false, error: 'יש למלא את רשימת הביקורת.' }

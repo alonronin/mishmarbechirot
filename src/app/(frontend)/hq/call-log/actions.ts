@@ -2,6 +2,7 @@
 
 import { getPayload } from 'payload'
 import config from '@/payload.config'
+import { revalidatePath } from 'next/cache'
 import { getCurrentUser } from '@/app/(frontend)/login/actions'
 
 export async function logCall(registrantId: string, notes: string, outcome: string) {
@@ -21,4 +22,6 @@ export async function logCall(registrantId: string, notes: string, outcome: stri
       sentBy: user.id,
     },
   })
+
+  revalidatePath('/hq/call-log')
 }

@@ -1,14 +1,25 @@
 'use client'
 
-import { useActionState } from 'react'
+import { useActionState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { Textarea } from '@/components/ui/textarea'
+import { toast } from 'sonner'
 import { sendMessage, type MessageState } from '../actions'
 
 const initialState: MessageState = { success: false }
 
 export function MessageReply({ token }: { token: string }) {
   const [state, formAction, isPending] = useActionState(sendMessage, initialState)
+
+  useEffect(() => {
+    if (state.success) {
+      toast.success('ההודעה נשלחה!')
+    }
+    if (state.error) {
+      toast.error(state.error)
+    }
+  }, [state])
 
   return (
     <Card>
@@ -19,13 +30,13 @@ export function MessageReply({ token }: { token: string }) {
           {state.error && <p className="text-xs text-destructive">{state.error}</p>}
           {state.success && <p className="text-xs text-green-600">ההודעה נשלחה!</p>}
 
-          <textarea
+          <Textarea
             name="content"
             rows={2}
             dir="rtl"
             placeholder="כתוב הודעה למטה..."
             required
-            className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label="תוכן הודעה"
           />
 
           <Button type="submit" disabled={isPending} size="sm" className="self-end">

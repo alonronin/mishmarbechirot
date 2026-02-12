@@ -10,6 +10,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { Switch } from '@/components/ui/switch'
+import { toast } from 'sonner'
 import { toggleCityBlocked } from './actions'
 import type { City } from '@/payload-types'
 
@@ -19,6 +20,7 @@ export function BlockedCitiesList({ cities }: { cities: City[] }) {
   const handleToggle = (cityId: string, checked: boolean) => {
     startTransition(async () => {
       await toggleCityBlocked(cityId, checked)
+      toast.success(checked ? 'City blocked' : 'City unblocked')
     })
   }
 

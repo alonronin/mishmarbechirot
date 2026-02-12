@@ -1,8 +1,15 @@
-import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'payload'
+import type {
+  CollectionAfterChangeHook,
+  CollectionAfterDeleteHook,
+  CollectionSlug,
+  Payload,
+} from 'payload'
 import type { CRUDEventPayload, PayloadEventOperation, SanitizedPayloadEventsConfig } from './types'
 
+const EVENTS_COLLECTION = 'payload-events' as CollectionSlug
+
 const createEventRecord = async (
-  payload: any,
+  payload: Payload,
   name: string,
   eventPayload: CRUDEventPayload,
   context: Record<string, unknown>,
@@ -14,7 +21,7 @@ const createEventRecord = async (
 
   try {
     await payload.create({
-      collection: 'payload-events',
+      collection: EVENTS_COLLECTION,
       data: {
         name,
         payload: eventPayload,
@@ -43,7 +50,7 @@ export const createAfterChangeHook = (
         collection: collectionSlug,
         operation: op,
         documentId: String(doc.id),
-        document: doc,
+        document: doc as Record<string, unknown>,
       },
       context,
     )
@@ -68,7 +75,7 @@ export const createAfterDeleteHook = (
         collection: collectionSlug,
         operation: 'delete',
         documentId: String(doc.id),
-        document: doc,
+        document: doc as Record<string, unknown>,
       },
       context,
     )

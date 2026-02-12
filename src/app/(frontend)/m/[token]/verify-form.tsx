@@ -1,6 +1,7 @@
 'use client'
 
-import { useActionState } from 'react'
+import { useActionState, useEffect } from 'react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -11,6 +12,12 @@ const initialState: VerifyState = { success: false }
 
 export function VerifyForm({ token, registrantName }: { token: string; registrantName: string }) {
   const [state, formAction, isPending] = useActionState(verifyIdentity, initialState)
+
+  useEffect(() => {
+    if (state.error) {
+      toast.error(state.error)
+    }
+  }, [state])
 
   return (
     <Card className="w-full max-w-md">

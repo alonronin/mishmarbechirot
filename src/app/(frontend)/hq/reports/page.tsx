@@ -1,12 +1,15 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import type { Report, PollingStation, City, Registrant } from '@/payload-types'
 import type { Where } from 'payload'
+
+export const metadata: Metadata = { title: 'דוחות' }
 
 function urgencyVariant(urgency: Report['urgency']) {
   if (urgency === 'red') return 'destructive' as const

@@ -1,5 +1,7 @@
-import type { Payload } from 'payload'
+import type { CollectionSlug, Payload } from 'payload'
 import type { SanitizedPayloadEventsConfig } from './types'
+
+const EVENTS_COLLECTION = 'payload-events' as CollectionSlug
 
 let cleanupInterval: NodeJS.Timeout | null = null
 
@@ -10,9 +12,8 @@ export const startCleanupJob = (payload: Payload, config: SanitizedPayloadEvents
     try {
       const cutoffDate = new Date(Date.now() - config.retentionMs)
 
-      // Cast to any since collection is added by plugin
-      const result = await (payload as any).delete({
-        collection: 'payload-events',
+      const result = await payload.delete({
+        collection: EVENTS_COLLECTION,
         where: {
           createdAt: {
             less_than: cutoffDate.toISOString(),
@@ -28,17 +29,14 @@ export const startCleanupJob = (payload: Payload, config: SanitizedPayloadEvents
     }
   }
 
-  // Run cleanup every 5 minutes
-  const CLEANUP_INTERVAL = 5 * 60 * 1000
-
   // Initial cleanup
   runCleanup()
 
-  // Set up interval
-  cleanupInterval = setInterval(runCleanup, CLEANUP_INTERVAL)
+  // Set up interval using configurable value
+  cleanupInterval = setInterval(runCleanup, config.cleanupIntervalMs)
 
   payload.logger.info(
-    `[payload-events] Cleanup job started (retention: ${config.retentionMs}ms, interval: ${CLEANUP_INTERVAL}ms)`,
+    `[payload-events] Cleanup job started (retention: ${config.retentionMs}ms, interval: ${config.cleanupIntervalMs}ms)`,
   )
 }
 

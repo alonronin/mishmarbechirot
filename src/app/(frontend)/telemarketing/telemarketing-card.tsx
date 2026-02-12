@@ -8,6 +8,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { Progress } from '@/components/ui/progress'
+import { Textarea } from '@/components/ui/textarea'
+import { toast } from 'sonner'
 
 const statusColors: Record<TCard['status'], string> = {
   new: 'bg-blue-100 text-blue-800',
@@ -40,8 +42,8 @@ export function TelemarketingCardView({
       const updated = await updateCardStatus(card.id, status, notes || undefined)
       setCard(updated)
       setNotes('')
+      toast.success(`Card marked as ${status}`)
       if (status === 'completed' || status === 'unreachable') {
-        // Auto-fetch next card
         const result = await getNextCard()
         setCard(result.card)
         setStats(result.stats)
@@ -71,6 +73,7 @@ export function TelemarketingCardView({
     if (!card || !smsMessage.trim()) return
     startTransition(async () => {
       await sendCardSMS(card.id, smsMessage)
+      toast.success('SMS sent')
       setSmsMessage('')
       setShowSms(false)
     })
@@ -164,11 +167,12 @@ export function TelemarketingCardView({
           {/* Notes */}
           <Card>
             <CardContent className="pt-4 space-y-3">
-              <textarea
-                className="w-full border rounded-md p-2 text-sm min-h-[80px] bg-background"
+              <Textarea
                 placeholder="Call notes..."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
+                className="min-h-[80px]"
+                aria-label="Call notes"
               />
 
               {/* Action Buttons */}
@@ -178,28 +182,28 @@ export function TelemarketingCardView({
                   onClick={() => handleStatusUpdate('contacted')}
                   disabled={isPending}
                 >
-                  Mark Contacted
+                  {isPending ? 'Updating...' : 'Mark Contacted'}
                 </Button>
                 <Button
                   variant="outline"
                   onClick={() => handleStatusUpdate('callback')}
                   disabled={isPending}
                 >
-                  Schedule Callback
+                  {isPending ? 'Updating...' : 'Schedule Callback'}
                 </Button>
                 <Button
                   variant="default"
                   onClick={() => handleStatusUpdate('completed')}
                   disabled={isPending}
                 >
-                  Mark Completed
+                  {isPending ? 'Updating...' : 'Mark Completed'}
                 </Button>
                 <Button
                   variant="destructive"
                   onClick={() => handleStatusUpdate('unreachable')}
                   disabled={isPending}
                 >
-                  Mark Unreachable
+                  {isPending ? 'Updating...' : 'Mark Unreachable'}
                 </Button>
               </div>
 
@@ -211,7 +215,7 @@ export function TelemarketingCardView({
                 </Button>
                 <Button
                   variant="outline"
-                  className="ml-auto"
+                  className="ms-auto"
                   onClick={handleNextCard}
                   disabled={isPending}
                 >
@@ -222,18 +226,19 @@ export function TelemarketingCardView({
               {/* SMS Section */}
               {showSms && (
                 <div className="space-y-2">
-                  <textarea
-                    className="w-full border rounded-md p-2 text-sm min-h-[60px] bg-background"
+                  <Textarea
                     placeholder="SMS message..."
                     value={smsMessage}
                     onChange={(e) => setSmsMessage(e.target.value)}
+                    className="min-h-[60px]"
+                    aria-label="SMS message"
                   />
                   <Button
                     size="sm"
                     onClick={handleSendSMS}
                     disabled={isPending || !smsMessage.trim()}
                   >
-                    Send SMS
+                    {isPending ? 'Sending...' : 'Send SMS'}
                   </Button>
                 </div>
               )}

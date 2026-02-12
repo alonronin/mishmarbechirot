@@ -1,5 +1,6 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
+import type { Metadata } from 'next'
 import { Badge } from '@/components/ui/badge'
 import {
   Table,
@@ -10,6 +11,8 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import type { RegionalCommittee } from '@/payload-types'
+
+export const metadata: Metadata = { title: 'ערים' }
 
 export default async function CitiesPage() {
   const payload = await getPayload({ config: await config })

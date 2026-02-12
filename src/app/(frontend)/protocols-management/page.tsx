@@ -1,5 +1,6 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
+import type { Metadata } from 'next'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
@@ -12,6 +13,8 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import type { PollingStation, City, User, Protocol } from '@/payload-types'
+
+export const metadata: Metadata = { title: 'ניהול פרוטוקולים' }
 
 const statusVariant: Record<
   Protocol['status'],

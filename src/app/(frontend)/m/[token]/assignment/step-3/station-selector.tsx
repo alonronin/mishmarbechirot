@@ -48,7 +48,7 @@ export function StationSelector({
               type="button"
               onClick={() => setSelected(station.id)}
               className={cn(
-                'w-full rounded-lg border p-3 text-right transition-colors',
+                'w-full rounded-lg border p-3 text-start transition-colors',
                 selected === station.id
                   ? 'border-primary bg-primary/5 ring-2 ring-primary'
                   : 'hover:bg-muted',

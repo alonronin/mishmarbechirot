@@ -2,8 +2,11 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { redirect } from 'next/navigation'
 import { getCurrentUser } from '@/app/(frontend)/login/actions'
+import type { Metadata } from 'next'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import type { Where } from 'payload'
+
+export const metadata: Metadata = { title: 'אזורי' }
 
 export default async function RegionalDashboard() {
   const user = await getCurrentUser()

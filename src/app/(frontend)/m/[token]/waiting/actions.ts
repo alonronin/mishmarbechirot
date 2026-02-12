@@ -8,33 +8,55 @@ export type ProfileState = {
   error?: string
 }
 
+async function requireRegistrant(token: string) {
+  if (!token || typeof token !== 'string') {
+    return null
+  }
+  const payload = await getPayload({ config: await config })
+  const { docs } = await payload.find({
+    collection: 'registrants',
+    where: { personalToken: { equals: token } },
+    limit: 1,
+  })
+  return docs[0] ?? null
+}
+
 export async function updateProfile(
   _prevState: ProfileState,
   formData: FormData,
 ): Promise<ProfileState> {
-  const token = formData.get('token') as string
-  const firstName = formData.get('firstName') as string
-  const lastName = formData.get('lastName') as string
-  const email = (formData.get('email') as string) || undefined
+  const tokenRaw = formData.get('token')
+  const firstNameRaw = formData.get('firstName')
+  const lastNameRaw = formData.get('lastName')
+  const emailRaw = formData.get('email')
 
-  if (!token || !firstName || !lastName) {
+  if (
+    !tokenRaw ||
+    typeof tokenRaw !== 'string' ||
+    !firstNameRaw ||
+    typeof firstNameRaw !== 'string' ||
+    !lastNameRaw ||
+    typeof lastNameRaw !== 'string'
+  ) {
+    return { success: false, error: 'שם פרטי ושם משפחה הם שדות חובה.' }
+  }
+
+  const token = tokenRaw.trim()
+  const firstName = firstNameRaw.trim()
+  const lastName = lastNameRaw.trim()
+  const email = emailRaw && typeof emailRaw === 'string' ? emailRaw.trim() : undefined
+
+  if (!firstName || !lastName) {
     return { success: false, error: 'שם פרטי ושם משפחה הם שדות חובה.' }
   }
 
   try {
-    const payload = await getPayload({ config: await config })
-
-    const { docs } = await payload.find({
-      collection: 'registrants',
-      where: { personalToken: { equals: token } },
-      limit: 1,
-    })
-
-    const registrant = docs[0]
+    const registrant = await requireRegistrant(token)
     if (!registrant) {
-      return { success: false, error: 'Registrant not found.' }
+      return { success: false, error: 'לא נמצא משתמש.' }
     }
 
+    const payload = await getPayload({ config: await config })
     await payload.update({
       collection: 'registrants',
       id: registrant.id,

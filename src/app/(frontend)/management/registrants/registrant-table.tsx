@@ -13,6 +13,18 @@ import {
 import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog'
+import { toast } from 'sonner'
 import { bulkUpdateStatus } from './actions'
 import type { Registrant, City } from '@/payload-types'
 
@@ -52,6 +64,7 @@ export function RegistrantTable({ registrants }: { registrants: Registrant[] }) 
   const handleBulk = (status: Registrant['status']) => {
     startTransition(async () => {
       await bulkUpdateStatus(Array.from(selected), status)
+      toast.success(`${selected.size} registrants updated to ${status}`)
       setSelected(new Set())
     })
   }
@@ -62,16 +75,30 @@ export function RegistrantTable({ registrants }: { registrants: Registrant[] }) 
         <div className="mb-4 flex items-center gap-2">
           <span className="text-sm text-muted-foreground">{selected.size} selected</span>
           <Button size="sm" onClick={() => handleBulk('approved')} disabled={isPending}>
-            Approve
+            {isPending ? 'Updating...' : 'Approve'}
           </Button>
-          <Button
-            size="sm"
-            variant="destructive"
-            onClick={() => handleBulk('frozen')}
-            disabled={isPending}
-          >
-            Freeze
-          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button size="sm" variant="destructive" disabled={isPending}>
+                Freeze
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Freeze Registrants</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Are you sure you want to freeze {selected.size} registrant(s)? They will not be
+                  able to participate until unfrozen.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction variant="destructive" onClick={() => handleBulk('frozen')}>
+                  Freeze
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       )}
       <Table>
@@ -81,6 +108,7 @@ export function RegistrantTable({ registrants }: { registrants: Registrant[] }) 
               <Checkbox
                 checked={selected.size === registrants.length && registrants.length > 0}
                 onCheckedChange={toggleAll}
+                aria-label="Select all registrants"
               />
             </TableHead>
             <TableHead>Name</TableHead>
@@ -94,7 +122,11 @@ export function RegistrantTable({ registrants }: { registrants: Registrant[] }) 
           {registrants.map((r) => (
             <TableRow key={r.id}>
               <TableCell>
-                <Checkbox checked={selected.has(r.id)} onCheckedChange={() => toggleSelect(r.id)} />
+                <Checkbox
+                  checked={selected.has(r.id)}
+                  onCheckedChange={() => toggleSelect(r.id)}
+                  aria-label={`Select ${r.firstName} ${r.lastName}`}
+                />
               </TableCell>
               <TableCell>
                 <Link

@@ -3,12 +3,15 @@ import config from '@/payload.config'
 import { redirect } from 'next/navigation'
 import { getCurrentUser } from '@/app/(frontend)/login/actions'
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import type { Report, PollingStation, City, Registrant } from '@/payload-types'
 import type { Where } from 'payload'
+
+export const metadata: Metadata = { title: 'דוחות אזוריים' }
 
 export default async function RegionalReportsPage({
   searchParams,

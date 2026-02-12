@@ -1,10 +1,11 @@
 'use client'
 
-import { useActionState, useState } from 'react'
+import { useActionState, useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { toast } from 'sonner'
 import { submitResults, type ResultsState } from '../actions'
 
 const initialState: ResultsState = { success: false }
@@ -14,6 +15,15 @@ export function ResultsForm({ token }: { token: string }) {
   const [entries, setEntries] = useState<{ partyLetter: string; votes: string }[]>([
     { partyLetter: '', votes: '' },
   ])
+
+  useEffect(() => {
+    if (state.success) {
+      toast.success('התוצאות נשמרו בהצלחה!')
+    }
+    if (state.error) {
+      toast.error(state.error)
+    }
+  }, [state])
 
   function addEntry() {
     setEntries([...entries, { partyLetter: '', votes: '' }])
@@ -36,12 +46,9 @@ export function ResultsForm({ token }: { token: string }) {
       <Card>
         <CardContent className="p-6 text-center">
           <p className="text-lg font-medium text-green-600">התוצאות נשמרו בהצלחה!</p>
-          <a
-            href={`/m/${token}/dashboard`}
-            className="mt-4 block rounded-md bg-primary px-4 py-2 text-primary-foreground"
-          >
-            חזור ללוח הבקרה
-          </a>
+          <Button asChild className="mt-4">
+            <a href={`/m/${token}/dashboard`}>חזור ללוח הבקרה</a>
+          </Button>
         </CardContent>
       </Card>
     )
@@ -66,6 +73,7 @@ export function ResultsForm({ token }: { token: string }) {
                     onChange={(e) => updateEntry(i, 'partyLetter', e.target.value)}
                     dir="rtl"
                     placeholder="למשל: מחל"
+                    aria-label={`אות מפלגה ${i + 1}`}
                   />
                 </div>
                 <div className="w-24">
@@ -76,6 +84,7 @@ export function ResultsForm({ token }: { token: string }) {
                     onChange={(e) => updateEntry(i, 'votes', e.target.value)}
                     dir="ltr"
                     min={0}
+                    aria-label={`קולות ${i + 1}`}
                   />
                 </div>
               </div>

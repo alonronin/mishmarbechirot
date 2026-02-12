@@ -1,9 +1,12 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { redirect } from 'next/navigation'
+import type { Metadata } from 'next'
 import { Stepper } from '@/components/assignment/stepper'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { CitySelector } from './city-selector'
+
+export const metadata: Metadata = { title: 'בחירת עיר' }
 
 export default async function Step2Page({
   params,

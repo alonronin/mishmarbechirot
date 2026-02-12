@@ -25,6 +25,16 @@ import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
+if (!process.env.PAYLOAD_SECRET) {
+  console.warn('WARNING: PAYLOAD_SECRET environment variable is not set. Using insecure default.')
+}
+
+if (!process.env.DATABASE_URL) {
+  console.warn('WARNING: DATABASE_URL environment variable is not set. Using default.')
+}
+
+const serverURL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
+
 export default buildConfig({
   admin: {
     user: Users.slug,
@@ -42,6 +52,8 @@ export default buildConfig({
     defaultLocale: 'he',
     fallback: true,
   },
+  cors: [serverURL],
+  csrf: [serverURL],
   collections: [
     Users,
     Media,
@@ -59,12 +71,12 @@ export default buildConfig({
   ],
   globals: [ElectionSettings],
   editor: lexicalEditor(),
-  secret: process.env.PAYLOAD_SECRET || '',
+  secret: process.env.PAYLOAD_SECRET || 'dev-secret-change-me',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   db: mongooseAdapter({
-    url: process.env.DATABASE_URL || '',
+    url: process.env.DATABASE_URL || 'mongodb://localhost:27017/mishmarbechirot',
   }),
   sharp,
   plugins: [
