@@ -1,37 +1,39 @@
-# Next.js 16 + PayloadCMS + shadcn Starter Kit
+# משמר הבחירות האזרחי — Citizen Election Guard
 
-Server-first Next.js 16 project with PayloadCMS backend, shadcn/ui components, and built-in authentication.
+Election day observer management system. Volunteer registration, station assignment, real-time field reporting, and ballot protocol review.
 
 ## Stack
 
-- **Next.js 16** (React 19) - App Router, React Server Components
-- **PayloadCMS 3** - Headless CMS with MongoDB
-- **shadcn/ui** - New York style, Tailwind CSS v4
-- **TypeScript 5.7** - Strict mode enabled
-- **Vercel AI SDK 6** - AI elements registry
+- **Next.js 16** (React 19) — App Router, React Server Components
+- **PayloadCMS 3** — Headless CMS with MongoDB
+- **shadcn/ui** — New York style, Tailwind CSS v4
+- **TypeScript 5.7** — Strict mode
+- **Vercel AI SDK 6** — AI elements registry
 
 ## Features
 
-- Cookie-based authentication with protected routes
-- Real-time events plugin (SSE streaming)
-- Dark mode with `next-themes`
-- RTL support with `DirectionProvider`
-- Toast notifications with `sonner`
-- AI elements registry (`@ai-elements`) — 29 components
-- Vercel Blob media storage
-- Lexical rich text editor
+- **Volunteer registration** — Public sign-up, SMS verification, approval workflow
+- **Polling station assignment** — 5-step wizard with nearby city suggestions (Haversine), map view, party + shift selection
+- **Election day reporting** — Structured field reports with urgency levels (blue/yellow/red), photo uploads, inspection checklists
+- **HQ war room** — Real-time SSE feed, 3-column layout (alerts / new / in-progress), SMS replies
+- **Protocol review** — Scanned ballot count verification, discrepancy flagging
+- **Telemarketing** — Card-based outbound calling queue with locking
+- **Dual authentication** — Staff (Payload cookie) + registrant (personal token JWT)
+- **Localization** — Hebrew, Arabic, Russian, English with RTL support
+- **Real-time events** — SSE streaming via custom Payload plugin
+- **SMS integration** — Verification, assignment notifications, HQ messaging
 
 ## Quick Start
 
 ```bash
-git clone <repo-url> my-project
-cd my-project
+git clone <repo-url> mishmar-bechirot
+cd mishmar-bechirot
 cp .env.example .env
 
 # Configure .env:
 # DATABASE_URL=mongodb://...
 # PAYLOAD_SECRET=your-secret
-# BLOB_READ_WRITE_TOKEN=your-token (optional, for Vercel Blob)
+# BLOB_READ_WRITE_TOKEN=your-token (optional)
 
 pnpm install
 pnpm dev
@@ -43,135 +45,244 @@ Open [http://localhost:3000](http://localhost:3000) and follow on-screen instruc
 
 ```
 src/
-├── app/(frontend)/               # Public pages (RSC)
-│   ├── page.tsx                  # Home page
-│   ├── login/                    # Login page + server actions
-│   │   ├── page.tsx              # Redirects if already authenticated
-│   │   ├── login-form.tsx        # Client form component
-│   │   └── actions.ts            # login, logout, getCurrentUser
-│   └── (protected)/              # Auth-required route group
-│       └── dashboard/page.tsx    # Protected dashboard
-├── app/(payload)/                # Admin panel + API (auto-generated)
-│   ├── admin/[[...segments]]/    # Payload admin UI
-│   └── api/[...slug]/            # Payload REST + GraphQL API
-├── collections/
-│   ├── Users.ts                  # Auth-enabled user collection
-│   └── Media.ts                  # Upload collection (Vercel Blob)
+├── app/(frontend)/
+│   ├── page.tsx                     # Home
+│   ├── login/                       # Staff login
+│   ├── register/                    # Public volunteer registration
+│   ├── (protected)/dashboard/       # Admin stats dashboard
+│   ├── hq/                          # HQ war room
+│   │   ├── alerts/
+│   │   ├── reports/
+│   │   ├── inspections/
+│   │   ├── stations/
+│   │   └── call-log/
+│   ├── m/[token]/                   # Registrant mobile flow
+│   │   ├── assignment/step-{1..5}/  # Assignment wizard
+│   │   └── dashboard/              # Election day actions
+│   │       ├── inspection/
+│   │       ├── messages/
+│   │       ├── report/
+│   │       └── results/
+│   ├── management/                  # Admin management
+│   │   ├── registrants/
+│   │   ├── cities/
+│   │   ├── assignment-levels/
+│   │   ├── blocked-cities/
+│   │   └── waiting-list/
+│   ├── regional/                    # Regional observer views
+│   ├── protocols/                   # Protocol review
+│   ├── protocols-management/        # Protocol admin + reviewers
+│   └── telemarketing/               # Outbound calling
+├── app/(payload)/                   # Admin panel + API
+├── collections/                     # 13 Payload collections
+├── globals/ElectionSettings.ts      # Election config (global)
 ├── components/
-│   ├── ui/                       # shadcn components
-│   └── ai-elements/              # AI SDK components
-├── plugins/
-│   └── payload-events/           # Real-time SSE events plugin
-├── lib/utils.ts                  # cn() utility
-├── proxy.ts                      # Route protection (token check)
-└── payload.config.ts             # Payload config
+│   ├── ui/                          # shadcn components
+│   ├── dashboard/                   # Dashboard components
+│   ├── assignment/                  # Assignment wizard components
+│   └── ai-elements/                 # AI SDK components
+├── plugins/payload-events/          # Real-time SSE plugin
+├── lib/
+│   ├── sms.ts                       # SMS service
+│   ├── geo.ts                       # Geolocation (Haversine)
+│   ├── registrant-auth.ts           # Registrant token auth
+│   └── utils.ts                     # cn() utility
+└── proxy.ts                         # Route protection
 ```
+
+## System Entities
+
+### Users
+
+Staff accounts with roles: `admin`, `hq_operator`, `regional_observer`, `protocol_reviewer`, `telemarketer`. Each user can be assigned to a regional committee and specific cities.
+
+### Registrants
+
+Volunteer observers. Register publicly, receive a personal SMS link (`/m/{token}`). Status progression: `pending_sms` → `verified` → `approved` → `frozen`/`cannot`/`review`. Israeli ID validation on verification.
+
+### Cities
+
+Election cities with importance levels (`critical` / `high` / `medium` / `low`), coordinates (lat/lng), and regional committee assignment. Cities can be blocked from new assignments.
+
+### Regional Committees
+
+Geographic groupings of cities. Staff users are assigned to a committee to scope their access.
+
+### Polling Stations
+
+Physical voting locations linked to a city. Include address, coordinates, voter count, committee members, and party lists. Can be marked as target stations.
+
+### Parties
+
+Political parties with localized names, ballot letter, cooperation flag, and logo.
+
+### Assignments
+
+Links a registrant to a polling station + shift + party. Tracks arrival, shift end, and age confirmation. Statuses: `active` / `cancelled` / `completed`.
+
+### Reports
+
+Observer field reports covering: arrival, committee check, inspection, report to HQ, ballot open/close, result photo, results entry, shift end. Urgency levels: blue (info), yellow (warning), red (critical). Can include photos, inspection data, and vote results.
+
+### HQ Messages
+
+Bidirectional messaging between HQ operators and observers. Supports structured questions with predefined choices. Tracks read status and SMS delivery.
+
+### Protocols
+
+Scanned ballot count protocols. Review workflow: `pending` → `in_review` → `reviewed` / `has_discrepancy`. Assigned to protocol reviewers. Contains vote data as structured JSON.
+
+### Telemarketing Cards
+
+Outbound calling queue for registrant follow-up. Card locking ensures one operator per card at a time. Tracks call history and outcomes.
+
+### SMS Log
+
+Audit trail of all SMS messages. Types: `verification`, `assignment`, `hq_reply`, `general`.
+
+### Election Settings (Global)
+
+Single global config: election date, shift times (morning/evening/counting), assignment open/close toggle, assignment levels per city importance, training videos, FAQ items, and social links.
+
+## User Flows
+
+### Volunteer Flow
+
+1. **Register** (`/register`) — name, phone, email, city
+2. **Receive SMS** with personal link → `/m/{token}`
+3. **Verify identity** — enter Israeli ID number
+4. **Wait for approval** (`/m/{token}/waiting`) — view training videos, FAQ, edit profile
+5. **Assignment wizard** (`/m/{token}/assignment/step-1..5`):
+   - Choose shift → choose city (nearby suggestions via Haversine) → choose station (map view) → choose party → confirm age
+6. **Pre-election dashboard** — shift info, station map, Waze link, guidelines
+7. **Election day dashboard** — action grid: arrival → committee check → inspection checklist → report to HQ → messages → ballot open/close → photo upload → record results → shift end
+8. **Post-election** — certificate, official results, feedback
+
+### HQ Operator Flow
+
+- 3-column war room: alerts | new reports | in-progress
+- Real-time SSE feed of observer reports (color-coded by urgency)
+- Report detail: view observer/station info, change status, tag, reply via SMS
+- Station search, phone call logging
+
+### Regional Observer Flow
+
+- Dashboard scoped to assigned regional committee
+- View forwarded reports, city list, station details, observer list
+
+### Protocol Reviewer Flow
+
+- Review queue of assigned protocols
+- Side-by-side: scanned image + data entry form
+- Mark as verified or flag discrepancy
+
+### Telemarketer Flow
+
+- Card-based interface, one registrant at a time
+- Lock card → call → log result → send SMS → next card
+
+### Admin Flow
+
+- Stats dashboard with charts
+- Registrant management (search, filter, edit, status changes)
+- City management (importance levels, blocking)
+- Assignment level configuration
+- Waiting list management
 
 ## Authentication
 
-Auth uses Payload's built-in system with server actions and cookie-based sessions.
+Dual auth system: staff accounts (Payload cookie-based) and registrant access (personal token JWT).
 
-### Server Actions (`src/app/(frontend)/login/actions.ts`)
+### Staff Auth
+
+Uses Payload's built-in auth with server actions and cookie sessions.
 
 ```typescript
-// Login — calls payload.login(), sets httpOnly cookie
+// Server Actions (src/app/(frontend)/login/actions.ts)
 export async function login(prevState, formData): Promise<LoginState>
-
-// Get current user — reads token from headers via payload.auth()
 export async function getCurrentUser()
-
-// Logout — deletes cookie, redirects to /login
 export async function logout()
 ```
 
-### Auth Flow
+**Flow:** Login form → `payload.login()` → JWT stored as `payload-token` httpOnly cookie → `payload.auth({ headers })` on subsequent requests.
 
-1. User submits login form (client component with `useActionState`)
-2. `login()` server action calls `payload.login({ collection: 'users', data })`
-3. JWT token stored as `payload-token` httpOnly cookie
-4. Subsequent requests: `getCurrentUser()` calls `payload.auth({ headers })` to verify
-5. Logout deletes the cookie and redirects to `/login`
+### Registrant Auth
 
-### Login Page
+Token-based access for volunteers. Each registrant receives a unique token via SMS.
 
-`/login` is a server component that checks `getCurrentUser()` on render. If the user is already authenticated, it redirects to `/` (or `?redirectTo` param). Otherwise it renders the `LoginForm` client component.
+- Personal URL: `/m/{token}` — all registrant pages are scoped under this route
+- Token validated server-side via `registrant-auth.ts`
+- No cookie required — token is in the URL path
 
 ## Protected Routes
 
-Two layers of protection:
+### Middleware (`proxy.ts`)
 
-### 1. `proxy.ts` — Middleware-Level Token Check
-
-`src/proxy.ts` checks cookie **existence only** (not validity) to avoid redirect loops:
+Checks cookie **existence only** (not validity) to prevent redirect loops:
 
 ```typescript
-const PROTECTED_PATHS = ['/dashboard']
-
-export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl
-  const isProtected = PROTECTED_PATHS.some((path) => pathname.startsWith(path))
-  if (!isProtected) return NextResponse.next()
-
-  const token = request.cookies.get('payload-token')?.value
-  if (!token) {
-    const loginUrl = new URL('/login', request.url)
-    loginUrl.searchParams.set('redirectTo', pathname)
-    return NextResponse.redirect(loginUrl)
-  }
-  return NextResponse.next()
-}
+const PROTECTED_PATHS = [
+  '/dashboard',
+  '/hq',
+  '/management',
+  '/regional',
+  '/protocols-management',
+  '/protocols',
+  '/telemarketing',
+]
 ```
 
-The `proxyConfig.matcher` excludes `/api`, `/admin`, `/_next/static`, `/_next/image`, and common static files.
+Matcher excludes `/api`, `/admin`, `/_next/static`, `/_next/image`, and static files. Registrant routes (`/m/[token]`) are not middleware-protected — they validate the token at the page level.
 
-### 2. `(protected)/` Route Group — Page-Level Auth Check
+### Page-Level Auth
 
-Each page under `src/app/(frontend)/(protected)/` is a server component that validates the token:
+Each protected page validates the token server-side:
 
 ```typescript
-// src/app/(frontend)/(protected)/dashboard/page.tsx
 export default async function DashboardPage() {
   const user = await getCurrentUser()
   if (!user) redirect('/login')
-  // ... render page
+  // ...
 }
 ```
 
-### Adding a New Protected Route
+## Access Control
 
-1. Add the path to `PROTECTED_PATHS` in `src/proxy.ts`
-2. Create the page under `src/app/(frontend)/(protected)/your-route/page.tsx`
-3. Call `getCurrentUser()` at the top and redirect if `!user`
+| Role               | Access                                    |
+| ------------------ | ----------------------------------------- |
+| Public             | Registration, public report page          |
+| Registrant (token) | Own assignment, dashboard, messages       |
+| HQ Operator        | War room, all reports/messages, call log  |
+| Regional Observer  | Regional dashboard (their committee only) |
+| Protocol Reviewer  | Assigned protocols only                   |
+| Telemarketer       | Telemarketing cards                       |
+| Admin              | Everything                                |
+
+## Localization
+
+4 locales configured in PayloadCMS:
+
+| Code | Language         | Direction |
+| ---- | ---------------- | --------- |
+| `he` | Hebrew (default) | RTL       |
+| `ar` | Arabic           | RTL       |
+| `ru` | Russian          | LTR       |
+| `en` | English          | LTR       |
+
+Localized fields: training video titles, FAQ items, party names. RTL support via `DirectionProvider`.
 
 ## Plugins
 
 ### Payload Events Plugin
 
-Real-time event system using Server-Sent Events (SSE). Located in `src/plugins/payload-events/`.
+Real-time event system using SSE. Located in `src/plugins/payload-events/`.
 
-**What it does:**
-
-- Auto-broadcasts CRUD events for all collections (`collection.create`, `collection.update`, `collection.delete`)
+- Auto-broadcasts CRUD events for all collections
 - Custom event publishing via `publish()` server action
 - SSE endpoint at `/api/_events/stream`
 - Automatic cleanup (events expire after 1 hour)
 
-**Server — Configuration** (`payload.config.ts`):
-
-```typescript
-import { payloadEventsPlugin } from '@/plugins/payload-events'
-
-plugins: [
-  payloadEventsPlugin({
-    admin: { hidden: false }, // Show in admin panel
-    pollIntervalMs: 500, // SSE polling interval
-    // collections: ['users'],  // Limit to specific collections (default: all)
-    // retentionMs: 3600000,    // Event retention (default: 1 hour)
-  }),
-]
-```
-
-**Client — Subscribe to events:**
+**Client usage:**
 
 ```typescript
 import { usePayloadEvents } from '@/plugins/payload-events/client'
@@ -179,23 +290,15 @@ import { usePayloadEvents } from '@/plugins/payload-events/client'
 const { subscribe, connectionStatus } = usePayloadEvents()
 
 useEffect(() => {
-  return subscribe('users.update', (event) => {
-    console.log('User updated:', event.payload)
+  return subscribe('reports.create', (event) => {
+    console.log('New report:', event.payload)
   })
 }, [subscribe])
 ```
 
-**Server — Publish custom events:**
-
-```typescript
-import { publish } from '@/plugins/payload-events/client'
-
-await publish('my-custom-event', { message: 'Hello' })
-```
-
 ### Vercel Blob Storage
 
-Media uploads stored in Vercel Blob. Configured in `payload.config.ts`:
+Media uploads stored in Vercel Blob:
 
 ```typescript
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
@@ -219,36 +322,58 @@ pnpm test:e2e             # E2E tests (Playwright)
 pnpm generate:types       # Regenerate Payload types
 ```
 
-## Adding Components
-
-Use shadcn CLI:
-
-```bash
-# Add components
-pnpm dlx shadcn@latest add button card dialog
-
-# Search registries
-pnpm dlx shadcn@latest search <query>
-
-# View before install
-pnpm dlx shadcn@latest view <component>
-
-# External registries
-pnpm dlx shadcn@latest add "@magicui/blur-fade"
-
-# AI elements
-pnpm dlx shadcn@latest add "@ai-elements/prompt-input"
-```
-
 ## Environment Variables
 
-| Variable                | Required | Description                        |
-| ----------------------- | -------- | ---------------------------------- |
-| `DATABASE_URL`          | Yes      | MongoDB connection string          |
-| `PAYLOAD_SECRET`        | Yes      | Secret for Payload auth/encryption |
-| `BLOB_READ_WRITE_TOKEN` | No       | Vercel Blob storage token          |
+| Variable                 | Required | Description                                      |
+| ------------------------ | -------- | ------------------------------------------------ |
+| `DATABASE_URL`           | Yes      | MongoDB connection string                        |
+| `PAYLOAD_SECRET`         | Yes      | Secret for Payload auth/encryption               |
+| `NEXT_PUBLIC_SERVER_URL` | No       | Server URL (defaults to `http://localhost:3000`) |
+| `BLOB_READ_WRITE_TOKEN`  | No       | Vercel Blob storage token                        |
 
-## Docker (Optional)
+## Contributing
+
+### Prerequisites
+
+- Node.js 20+
+- pnpm
+- MongoDB (local or Atlas)
+
+### Setup
+
+```bash
+git clone <repo-url>
+cd mishmar-bechirot
+cp .env.example .env     # Configure DATABASE_URL and PAYLOAD_SECRET
+pnpm install
+pnpm dev
+```
+
+### Branch Naming
+
+- `feature/` — new functionality
+- `fix/` — bug fixes
+- `refactor/` — code improvements
+
+### Commit Conventions
+
+Use conventional commits: `feat:`, `fix:`, `refactor:`, `docs:`, `chore:`.
+
+### Architecture Notes
+
+- **RSC by default** — client components only when necessary
+- **Server actions for mutations** — no API routes for data changes
+- **PayloadCMS local API only** — never use REST API internally
+- **shadcn/ui** — use `pnpm dlx shadcn@latest` for component management
+
+### PR Process
+
+1. Create a feature branch from `main`
+2. Make changes, ensure `pnpm exec tsc --noEmit` passes
+3. Open a PR with a clear description
+4. Address review feedback
+
+## Docker
 
 ```bash
 # Update .env: DATABASE_URL=mongodb://127.0.0.1/mydb
@@ -258,10 +383,6 @@ pnpm dev
 
 Docker Compose includes MongoDB and an optional (commented-out) PostgreSQL service.
 
-## Claude Code
+## License
 
-This project includes `.claude/` with rules for AI-assisted development:
-
-- `CLAUDE.md` — Project overview and commands
-- `rules/` — Workflow, pre-implementation checklist
-- `skills/` — Payload, Next.js, AI SDK, MCP CLI reference docs
+TBD
